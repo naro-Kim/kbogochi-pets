@@ -95,7 +95,11 @@ for (const selection of exhaustiveSelections()) {
   }
 }
 
-const visualRows = buildVisualRows();
+const pairwiseCoverage = buildPairwiseCoverage();
+if (pairwiseCoverage.coveredPairs !== 216 || pairwiseCoverage.missingPairs.length !== 0) {
+  throw new Error(`Pairwise coverage failed: ${pairwiseCoverage.coveredPairs}/216; missing=${pairwiseCoverage.missingPairs.join(",")}`);
+}
+const visualRows = buildVisualRows(pairwiseCoverage.selections);
 if (visualRows.length !== 28) throw new Error(`Visual row contract drifted to ${visualRows.length}`);
 const categoryCounts = visualRows.reduce((counts, row) => ({ ...counts, [row.category]: (counts[row.category] ?? 0) + 1 }), {});
 if (JSON.stringify(categoryCounts) !== JSON.stringify({ pairwise: 10, geometry: 8, accessory: 6, context: 4 })) {
@@ -118,7 +122,7 @@ const outputs = [
 ];
 
 const summary = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   runner: "src/assets/pixel/pet/source/phase-a/phase-a-qa.mjs",
   command: {
     write: "node src/assets/pixel/pet/source/phase-a/phase-a-qa.mjs --write",
@@ -141,6 +145,17 @@ const summary = {
     handheldNoneSelections,
     capNoneFileLookups: 0,
     handheldNoneFileLookups: 0
+  },
+  pairwiseCoverage: {
+    algorithm: "Fixed-seed greedy maximum-uncovered-pairs selection over all 1,728 legal combinations; seeded Fisher-Yates order is the stable tie-break.",
+    seedHex: pairwiseCoverage.seedHex,
+    designatedRows: 10,
+    designatedSelections: pairwiseCoverage.selections.length,
+    requiredPairs: pairwiseCoverage.requiredPairs,
+    coveredPairs: pairwiseCoverage.coveredPairs,
+    completedAtSelection: pairwiseCoverage.completedAtSelection,
+    missingPairs: pairwiseCoverage.missingPairs,
+    factorPairs: pairwiseCoverage.factorPairs
   },
   validation: {
     requiredDimensions: "64x64 composite; 40x8 shadow source",
@@ -171,7 +186,7 @@ const summary = {
   },
   coverageLimits: [
     "Machine validation exhausts all 1,728 legal appearance selections but does not render 1,728 checked-in screenshots.",
-    "The 28 visual rows are deterministic risk-based samples, not a formal all-level pairwise covering array.",
+    "The designated 40 cells in P01-P10 form a complete 216/216 cross-family value-pair covering array, but do not guarantee three-way or higher interaction coverage.",
     "Setup and Room contexts are integer-scale QA fixtures, not production UI or packaged-platform screenshots.",
     "Tall is intentionally excluded and legacy-save normalization is tested elsewhere."
   ]
@@ -185,6 +200,7 @@ for (const output of outputs) {
 writeOrCheck(`${OUTPUT_ROOT}/phase-a-exhaustive-summary.json`, summaryBytes);
 
 console.log(`PASS ${validatedCombinations}/${EXPECTED_COMBINATIONS} combinations; ${assetChecks.length} assets; ${visualRows.length} visual rows; failures=0`);
+console.log(`PASS pairwise ${pairwiseCoverage.coveredPairs}/${pairwiseCoverage.requiredPairs}; seed=${pairwiseCoverage.seedHex}; completedAt=${pairwiseCoverage.completedAtSelection}`);
 console.log(`PASS aggregate ${summary.aggregateCompositeSha256}; unique=${summary.uniqueCompositeHashes}`);
 
 function buildAssetDefinitions() {
@@ -227,20 +243,123 @@ function compose(selection) {
   return output;
 }
 
-function buildVisualRows() {
+function buildPairwiseCoverage() {
+  const seed = 0x4b424f47;
+  const factors = Object.keys(OPTIONS);
+  const required = new Set();
+  const factorRequirements = [];
+  for (let left = 0; left < factors.length; left += 1) {
+    for (let right = left + 1; right < factors.length; right += 1) {
+      const leftFactor = factors[left];
+      const rightFactor = factors[right];
+      const keys = [];
+      for (const leftValue of OPTIONS[leftFactor]) {
+        for (const rightValue of OPTIONS[rightFactor]) {
+          const key = valuePairKey(leftFactor, leftValue, rightFactor, rightValue);
+          required.add(key);
+          keys.push(key);
+        }
+      }
+      factorRequirements.push({ factors: [leftFactor, rightFactor], keys });
+    }
+  }
+  if (required.size !== 216) throw new Error(`Required pair universe drifted to ${required.size}`);
+
+  const candidates = seededShuffle([...exhaustiveSelections()], seed);
+  const candidatePairs = candidates.map((selection) => selectionValuePairs(selection, factors));
+  const uncovered = new Set(required);
+  const selected = [];
+  const used = new Set();
+  let completedAtSelection = null;
+
+  while (selected.length < 40) {
+    let bestIndex = -1;
+    let bestScore = -1;
+    for (let index = 0; index < candidates.length; index += 1) {
+      if (used.has(index)) continue;
+      let score = 0;
+      for (const key of candidatePairs[index]) if (uncovered.has(key)) score += 1;
+      if (score > bestScore) {
+        bestIndex = index;
+        bestScore = score;
+      }
+    }
+    if (bestIndex < 0) throw new Error("Pairwise candidate pool exhausted before 40 selections");
+    used.add(bestIndex);
+    selected.push(candidates[bestIndex]);
+    for (const key of candidatePairs[bestIndex]) uncovered.delete(key);
+    if (uncovered.size === 0 && completedAtSelection === null) completedAtSelection = selected.length;
+  }
+
+  const covered = new Set();
+  for (const selection of selected) for (const key of selectionValuePairs(selection, factors)) covered.add(key);
+  const missingPairs = [...required].filter((key) => !covered.has(key)).sort();
+  const factorPairs = factorRequirements.map((requirement) => {
+    const missing = requirement.keys.filter((key) => !covered.has(key));
+    return {
+      factors: requirement.factors,
+      required: requirement.keys.length,
+      covered: requirement.keys.length - missing.length,
+      missing
+    };
+  });
+  return {
+    seedHex: `0x${seed.toString(16).toUpperCase()}`,
+    selections: selected,
+    requiredPairs: required.size,
+    coveredPairs: required.size - missingPairs.length,
+    completedAtSelection,
+    missingPairs,
+    factorPairs
+  };
+}
+
+function selectionValuePairs(selection, factors) {
+  const pairs = [];
+  for (let left = 0; left < factors.length; left += 1) {
+    for (let right = left + 1; right < factors.length; right += 1) {
+      pairs.push(valuePairKey(factors[left], selection[factors[left]], factors[right], selection[factors[right]]));
+    }
+  }
+  return pairs;
+}
+
+function valuePairKey(leftFactor, leftValue, rightFactor, rightValue) {
+  return `${leftFactor}=${leftValue}|${rightFactor}=${rightValue}`;
+}
+
+function seededShuffle(values, seed) {
+  const output = [...values];
+  const random = mulberry32(seed);
+  for (let index = output.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [output[index], output[swapIndex]] = [output[swapIndex], output[index]];
+  }
+  return output;
+}
+
+function mulberry32(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildVisualRows(pairwiseSelections) {
   const d = defaultSelection();
   const row = (id, category, focus, cells, contextMode = null) => ({ id, category, focus, cells: cells.map((overrides) => ({ ...d, ...overrides })), contextMode });
+  const pairwiseRows = Array.from({ length: 10 }, (_, index) => row(
+    `P${String(index + 1).padStart(2, "0")}`,
+    "pairwise",
+    `fixed-seed covering block ${index + 1}`,
+    pairwiseSelections.slice(index * 4, index * 4 + 4)
+  ));
   return [
-    row("P01", "pairwise", "bodyPreset × color", [{ bodyPreset: "rookie", color: "sunset" }, { bodyPreset: "rookie", color: "field" }, { bodyPreset: "veteran", color: "sunset" }, { bodyPreset: "veteran", color: "field" }]),
-    row("P02", "pairwise", "bodyPreset × jersey", [{ bodyPreset: "rookie", jersey: "home" }, { bodyPreset: "rookie", jersey: "away" }, { bodyPreset: "veteran", jersey: "home" }, { bodyPreset: "veteran", jersey: "away" }]),
-    row("P03", "pairwise", "color × jersey", [{ color: "sunset", jersey: "home" }, { color: "sky", jersey: "home" }, { color: "field", jersey: "away" }, { color: "sunset", jersey: "away" }]),
-    row("P04", "pairwise", "face × eyes", [{ face: "cheerful", eyes: "round" }, { face: "cheerful", eyes: "keen" }, { face: "calm", eyes: "round" }, { face: "calm", eyes: "keen" }]),
-    row("P05", "pairwise", "face × lips", [{ face: "cheerful", lips: "smile" }, { face: "cheerful", lips: "neutral" }, { face: "calm", lips: "smile" }, { face: "calm", lips: "neutral" }]),
-    row("P06", "pairwise", "eyes × hair", [{ eyes: "round", hair: "short-side-part" }, { eyes: "round", hair: "ponytail" }, { eyes: "keen", hair: "curly-crop" }, { eyes: "keen", hair: "ponytail" }]),
-    row("P07", "pairwise", "hair × cap", [{ hair: "short-side-part", cap: "navy" }, { hair: "short-side-part", cap: "none" }, { hair: "curly-crop", cap: "navy" }, { hair: "ponytail", cap: "navy" }]),
-    row("P08", "pairwise", "jersey × handheld", [{ jersey: "home", handheld: "glove" }, { jersey: "home", handheld: "ball" }, { jersey: "away", handheld: "glove" }, { jersey: "away", handheld: "none" }]),
-    row("P09", "pairwise", "cap × handheld", [{ cap: "navy", handheld: "glove" }, { cap: "navy", handheld: "none" }, { cap: "none", handheld: "ball" }, { cap: "none", handheld: "none" }]),
-    row("P10", "pairwise", "hair × jersey", [{ hair: "short-side-part", jersey: "home" }, { hair: "curly-crop", jersey: "home" }, { hair: "ponytail", jersey: "away" }, { hair: "curly-crop", jersey: "away" }]),
+    ...pairwiseRows,
 
     row("G01", "geometry", "rookie sunset compact", geometryCells("rookie", "sunset")),
     row("G02", "geometry", "rookie sky compact", geometryCells("rookie", "sky")),

@@ -16,6 +16,8 @@ Phase A passes its compact-only appearance gate:
 - `costume.cap-none` appears in 864 selections and
   `costume.handheld-none` appears in 576 selections, with **0 file lookups** for
   either fileless choice.
+- The designated 40 cells in P01–P10 cover **216 / 216** required cross-family
+  value pairs, with an empty missing-pair list.
 
 Machine-readable evidence is
 `src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json`.
@@ -59,6 +61,23 @@ The runner uses this fixed nesting order:
 
 Tall never enters the option array, asset registry, composition, sample table,
 or output JSON.
+
+### Fixed-seed pairwise covering algorithm
+
+The formal universe contains all cross-family value pairs across the ten
+selection factors, including compact's cardinality-one pairs: 45 factor pairs
+and 216 value pairs total.
+
+The runner enumerates all 1,728 legal selections, applies Fisher–Yates ordering
+with fixed seed `0x4B424F47`, then greedily chooses the unused selection covering
+the most currently uncovered pairs. Seeded order is the stable tie-break.
+Coverage completes at selected case 12; deterministic fillers preserve the
+40-cell/10-row visual contract.
+
+Before writing evidence, the runner asserts 40 designated selections, 216
+required pairs, 216 covered pairs, zero missing pairs, and complete coverage in
+each of the 45 per-factor-pair records. The JSON stores the seed, completion
+index, missing-pair array, and all required/covered counts.
 
 ### Exact composition order
 
@@ -117,24 +136,25 @@ Key order is `BP / BT / C / F / E / L / H / J / CP / HH`.
 The default `D` is `R/K/SU/CH/RO/SM/SH/HM/CN/HG`. Table cells list only
 overrides from `D` unless a complete key is shown.
 
-### P01–P10: required high-risk family pairs
+### P01–P10: formal 216-pair covering rows
 
-| Row | Focus | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
-|---|---|---|---|---|---|
-| P01 | preset × color | D | C=FI | BP=V | BP=V, C=FI |
-| P02 | preset × jersey | D | J=AW | BP=V | BP=V, J=AW |
-| P03 | color × jersey | D | C=SK | C=FI, J=AW | J=AW |
-| P04 | face × eyes | D | E=KE | F=CA | F=CA, E=KE |
-| P05 | face × lips | D | L=NE | F=CA | F=CA, L=NE |
-| P06 | eyes × hair | D | H=PO | E=KE, H=CU | E=KE, H=PO |
-| P07 | hair × cap | D | CP=C0 | H=CU | H=PO |
-| P08 | jersey × handheld | D | HH=HB | J=AW | J=AW, HH=H0 |
-| P09 | cap × handheld | D | HH=H0 | CP=C0, HH=HB | CP=C0, HH=H0 |
-| P10 | hair × jersey | D | H=CU | H=PO, J=AW | H=CU, J=AW |
+These are complete keys in `BP/BT/C/F/E/L/H/J/CP/HH` order:
 
-These rows target the intersections most likely to overpaint identity, hide
-color, or mis-register accessories. They are risk-driven visual comparisons;
-the exhaustive machine pass remains the coverage authority.
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| P01 | R/K/SU/CH/KE/SM/PO/HM/C0/HG | V/K/FI/CA/RO/NE/CU/AW/CN/H0 | R/K/SK/CA/RO/NE/SH/HM/C0/HB | V/K/SK/CH/KE/SM/SH/AW/CN/HB |
+| P02 | R/K/FI/CH/KE/SM/CU/HM/C0/H0 | V/K/SU/CA/RO/NE/PO/AW/CN/HG | R/K/SK/CH/KE/NE/PO/AW/C0/H0 | R/K/FI/CA/RO/SM/SH/HM/CN/HG |
+| P03 | V/K/FI/CA/KE/SM/PO/HM/C0/HB | V/K/SU/CH/RO/SM/CU/AW/C0/HB | R/K/SU/CH/RO/NE/SH/AW/CN/H0 | V/K/SK/CH/RO/NE/CU/AW/CN/HG |
+| P04 | R/K/SU/CH/RO/NE/PO/HM/CN/H0 | V/K/SK/CH/KE/NE/PO/AW/C0/HG | V/K/SU/CH/KE/SM/CU/AW/C0/HG | V/K/FI/CH/RO/SM/SH/AW/C0/HG |
+| P05 | R/K/FI/CA/RO/SM/PO/HM/CN/H0 | V/K/SK/CH/RO/SM/CU/AW/C0/H0 | R/K/SU/CH/RO/SM/SH/HM/C0/HB | R/K/SU/CH/RO/NE/PO/AW/CN/HB |
+| P06 | R/K/SU/CH/RO/SM/PO/HM/C0/H0 | V/K/FI/CH/RO/SM/CU/AW/C0/H0 | R/K/SU/CA/KE/SM/CU/AW/C0/H0 | R/K/SK/CA/KE/SM/CU/AW/C0/H0 |
+| P07 | V/K/SK/CH/RO/SM/PO/HM/C0/HB | R/K/SK/CH/KE/NE/PO/AW/CN/H0 | R/K/FI/CH/RO/SM/PO/AW/CN/HG | V/K/SU/CH/KE/SM/CU/AW/CN/HG |
+| P08 | V/K/SU/CA/RO/SM/SH/AW/CN/HB | V/K/SU/CH/RO/SM/PO/HM/C0/HB | V/K/SU/CH/RO/NE/SH/HM/C0/HB | R/K/SK/CA/KE/NE/SH/AW/CN/HB |
+| P09 | V/K/SK/CH/RO/SM/SH/HM/CN/HG | R/K/FI/CH/RO/NE/SH/AW/CN/H0 | R/K/SK/CH/KE/NE/PO/HM/CN/HG | V/K/FI/CA/RO/NE/CU/AW/C0/HB |
+| P10 | R/K/SU/CA/RO/NE/CU/AW/CN/HG | R/K/SK/CA/RO/NE/PO/HM/C0/HG | R/K/FI/CH/KE/NE/PO/HM/C0/HG | V/K/FI/CA/RO/NE/PO/AW/C0/HB |
+
+P01–P03 complete the 216-pair universe at cell 12. P04–P10 are fixed-seed
+fillers retained for the ten-row contract and additional art inspection.
 
 ### G01–G08: compact preset/color stress
 
@@ -206,8 +226,8 @@ Manual review of all four native sheets and the 4× context sheet found:
 - The machine lane validates all 1,728 composites but does not check in 1,728
   screenshots. The 28 rows contain 96 standard sample cells plus four context
   fixtures.
-- The ten pair rows are deterministic high-risk comparisons, not a formal
-  all-level covering array across every pair of factors.
+- P01–P10 formally cover every two-factor value pair, but make no claim of
+  complete three-way or higher interaction coverage.
 - Context art is a QA fixture and does not replace browser, packaged Windows, or
   packaged macOS visual testing.
 - This lane checks static composition only. Timed effects, animation strips,

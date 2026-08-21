@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "runner": "src/assets/pixel/pet/source/phase-a/phase-a-qa.mjs",
   "command": {
     "write": "node src/assets/pixel/pet/source/phase-a/phase-a-qa.mjs --write",
@@ -43,6 +43,423 @@
     "handheldNoneSelections": 576,
     "capNoneFileLookups": 0,
     "handheldNoneFileLookups": 0
+  },
+  "pairwiseCoverage": {
+    "algorithm": "Fixed-seed greedy maximum-uncovered-pairs selection over all 1,728 legal combinations; seeded Fisher-Yates order is the stable tie-break.",
+    "seedHex": "0x4B424F47",
+    "designatedRows": 10,
+    "designatedSelections": 40,
+    "requiredPairs": 216,
+    "coveredPairs": 216,
+    "completedAtSelection": 12,
+    "missingPairs": [],
+    "factorPairs": [
+      {
+        "factors": [
+          "bodyPreset",
+          "bodyType"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "color"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "face"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "eyes"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "lips"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "hair"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "jersey"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "cap"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyPreset",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "color"
+        ],
+        "required": 3,
+        "covered": 3,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "face"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "eyes"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "lips"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "hair"
+        ],
+        "required": 3,
+        "covered": 3,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "jersey"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "cap"
+        ],
+        "required": 2,
+        "covered": 2,
+        "missing": []
+      },
+      {
+        "factors": [
+          "bodyType",
+          "handheld"
+        ],
+        "required": 3,
+        "covered": 3,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "face"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "eyes"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "lips"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "hair"
+        ],
+        "required": 9,
+        "covered": 9,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "jersey"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "cap"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "color",
+          "handheld"
+        ],
+        "required": 9,
+        "covered": 9,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "eyes"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "lips"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "hair"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "jersey"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "cap"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "face",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "eyes",
+          "lips"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "eyes",
+          "hair"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "eyes",
+          "jersey"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "eyes",
+          "cap"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "eyes",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "lips",
+          "hair"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "lips",
+          "jersey"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "lips",
+          "cap"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "lips",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "hair",
+          "jersey"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "hair",
+          "cap"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "hair",
+          "handheld"
+        ],
+        "required": 9,
+        "covered": 9,
+        "missing": []
+      },
+      {
+        "factors": [
+          "jersey",
+          "cap"
+        ],
+        "required": 4,
+        "covered": 4,
+        "missing": []
+      },
+      {
+        "factors": [
+          "jersey",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      },
+      {
+        "factors": [
+          "cap",
+          "handheld"
+        ],
+        "required": 6,
+        "covered": 6,
+        "missing": []
+      }
+    ]
   },
   "validation": {
     "requiredDimensions": "64x64 composite; 40x8 shadow source",
@@ -266,121 +683,121 @@
       {
         "id": "P01",
         "category": "pairwise",
-        "focus": "bodyPreset × color",
+        "focus": "fixed-seed covering block 1",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-veteran|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.field|face.calm|eyes.round|lips.neutral|hair.curly-crop|costume.jersey-away|costume.cap-navy|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.sky|face.calm|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.keen|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-ball"
         ]
       },
       {
         "id": "P02",
         "category": "pairwise",
-        "focus": "bodyPreset × jersey",
+        "focus": "fixed-seed covering block 2",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
-          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-home|costume.cap-none|costume.handheld-none",
+          "body.preset-veteran|body.type-compact|color.sunset|face.calm|eyes.round|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
+          "body.preset-rookie|body.type-compact|color.sky|face.cheerful|eyes.keen|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-none|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.field|face.calm|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
         ]
       },
       {
         "id": "P03",
         "category": "pairwise",
-        "focus": "color × jersey",
+        "focus": "fixed-seed covering block 3",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sky|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-glove"
+          "body.preset-veteran|body.type-compact|color.field|face.calm|eyes.keen|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-ball",
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-none",
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.round|lips.neutral|hair.curly-crop|costume.jersey-away|costume.cap-navy|costume.handheld-glove"
         ]
       },
       {
         "id": "P04",
         "category": "pairwise",
-        "focus": "face × eyes",
+        "focus": "fixed-seed covering block 4",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.keen|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.neutral|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-none",
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.keen|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-none|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-none|costume.handheld-glove"
         ]
       },
       {
         "id": "P05",
         "category": "pairwise",
-        "focus": "face × lips",
+        "focus": "fixed-seed covering block 5",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.field|face.calm|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-none",
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-navy|costume.handheld-ball"
         ]
       },
       {
         "id": "P06",
         "category": "pairwise",
-        "focus": "eyes × hair",
+        "focus": "fixed-seed covering block 6",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-none",
+          "body.preset-veteran|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.sky|face.calm|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-none"
         ]
       },
       {
         "id": "P07",
         "category": "pairwise",
-        "focus": "hair × cap",
+        "focus": "fixed-seed covering block 7",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-glove"
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-rookie|body.type-compact|color.sky|face.cheerful|eyes.keen|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-navy|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.keen|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-navy|costume.handheld-glove"
         ]
       },
       {
         "id": "P08",
         "category": "pairwise",
-        "focus": "jersey × handheld",
+        "focus": "fixed-seed covering block 8",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-ball",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-none"
+          "body.preset-veteran|body.type-compact|color.sunset|face.calm|eyes.round|lips.smile|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-ball",
+          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-veteran|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-ball",
+          "body.preset-rookie|body.type-compact|color.sky|face.calm|eyes.keen|lips.neutral|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-ball"
         ]
       },
       {
         "id": "P09",
         "category": "pairwise",
-        "focus": "cap × handheld",
+        "focus": "fixed-seed covering block 9",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-none",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-ball",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-none|costume.handheld-none"
+          "body.preset-veteran|body.type-compact|color.sky|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
+          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.round|lips.neutral|hair.short-side-part|costume.jersey-away|costume.cap-navy|costume.handheld-none",
+          "body.preset-rookie|body.type-compact|color.sky|face.cheerful|eyes.keen|lips.neutral|hair.ponytail|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.field|face.calm|eyes.round|lips.neutral|hair.curly-crop|costume.jersey-away|costume.cap-none|costume.handheld-ball"
         ]
       },
       {
         "id": "P10",
         "category": "pairwise",
-        "focus": "hair × jersey",
+        "focus": "fixed-seed covering block 10",
         "contextMode": null,
         "selections": [
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.short-side-part|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-home|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.ponytail|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
-          "body.preset-rookie|body.type-compact|color.sunset|face.cheerful|eyes.round|lips.smile|hair.curly-crop|costume.jersey-away|costume.cap-navy|costume.handheld-glove"
+          "body.preset-rookie|body.type-compact|color.sunset|face.calm|eyes.round|lips.neutral|hair.curly-crop|costume.jersey-away|costume.cap-navy|costume.handheld-glove",
+          "body.preset-rookie|body.type-compact|color.sky|face.calm|eyes.round|lips.neutral|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-glove",
+          "body.preset-rookie|body.type-compact|color.field|face.cheerful|eyes.keen|lips.neutral|hair.ponytail|costume.jersey-home|costume.cap-none|costume.handheld-glove",
+          "body.preset-veteran|body.type-compact|color.field|face.calm|eyes.round|lips.neutral|hair.ponytail|costume.jersey-away|costume.cap-none|costume.handheld-ball"
         ]
       },
       {
@@ -591,7 +1008,7 @@
   },
   "coverageLimits": [
     "Machine validation exhausts all 1,728 legal appearance selections but does not render 1,728 checked-in screenshots.",
-    "The 28 visual rows are deterministic risk-based samples, not a formal all-level pairwise covering array.",
+    "The designated 40 cells in P01-P10 form a complete 216/216 cross-family value-pair covering array, but do not guarantee three-way or higher interaction coverage.",
     "Setup and Room contexts are integer-scale QA fixtures, not production UI or packaged-platform screenshots.",
     "Tall is intentionally excluded and legacy-save normalization is tested elsewhere."
   ]
