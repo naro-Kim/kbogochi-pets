@@ -11,6 +11,28 @@ function resetStore(adapter: NativeAdapter) {
 }
 
 describe("application transition recovery", () => {
+  it("keeps legacy Tall untouched on load and persists Compact on the next safe transition", async () => {
+    const legacyAppearance = { ...DEFAULT_APPEARANCE, bodyTypeId: "body.type-tall" };
+    const created = initialPet("Kim", legacyAppearance); if (!created.ok) throw new Error("fixture");
+    const loaded = snapshot({ pet: created.value, activeActivity: null, completionReceipts: [] }, 3);
+    const committedGames: Parameters<NativeAdapter["commit"]>[3][] = [];
+    const adapter: NativeAdapter = {
+      load: async () => ({ tag: "ready", snapshot: loaded }),
+      commit: async (_kind, expectedRevision, _precondition, game) => {
+        committedGames.push(game);
+        return { tag: "committed", outcome: null, snapshot: { ...loaded, revision: expectedRevision + 1, game } };
+      },
+      reset: noReset,
+    };
+    resetStore(adapter);
+    await useAppStore.getState().bootstrap();
+    expect(useAppStore.getState().snapshot?.game.pet?.appearance.bodyTypeId).toBe("body.type-tall");
+    expect(committedGames).toHaveLength(0);
+    await expect(useAppStore.getState().eat()).resolves.toBeNull();
+    expect(committedGames[0].pet?.appearance.bodyTypeId).toBe("body.type-compact");
+    expect(useAppStore.getState().snapshot?.game.pet?.appearance.bodyTypeId).toBe("body.type-compact");
+  });
+
   it("retries a lost first-save response with the byte-identical retained intent", async () => {
     const calls: Parameters<NativeAdapter["commit"]>[] = [];
     const created = initialPet("Kim", DEFAULT_APPEARANCE); if (!created.ok) throw new Error("fixture");

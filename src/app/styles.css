@@ -152,15 +152,36 @@ legend {
   left: -6px;
 }
 
-.pet-coverage-note {
+.pet-layer-frame {
   position: absolute;
-  top: 66px;
+  top: 0;
+  left: 10px;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.pet-layer-stack {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.pet-layer-stack[data-ready="true"] {
+  visibility: visible;
+}
+
+.pet-layer,
+.pet-layer-frame .pet-sprite {
+  position: absolute;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.pet-layer-frame .pet-sprite {
+  top: 0;
   left: 0;
-  width: 84px;
-  color: var(--color-ink-soft);
-  font-size: 5px;
-  line-height: 6px;
-  text-align: left;
 }
 
 .asset-icon {
@@ -414,7 +435,22 @@ legend {
   background: var(--color-cream);
 }
 
-.clubhouse .pet-preview {
+.clubhouse .pet-preview--modular {
+  position: absolute;
+  top: 51px;
+  left: 123px;
+  z-index: 40;
+  width: 64px;
+  height: 72px;
+  flex-basis: 64px;
+}
+
+.clubhouse .pet-preview--modular .pet-layer-frame {
+  top: 8px;
+  left: 0;
+}
+
+.clubhouse .pet-preview--action {
   position: absolute;
   top: 50px;
   left: 114px;
@@ -424,12 +460,7 @@ legend {
   flex-basis: 96px;
 }
 
-.clubhouse .pet-preview--64 .pet-sprite {
-  top: 24px;
-  left: 16px;
-}
-
-.clubhouse .pet-preview--96 .pet-sprite {
+.clubhouse .pet-preview--action .pet-sprite {
   top: 0;
   left: 0;
 }
