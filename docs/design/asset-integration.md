@@ -25,7 +25,9 @@ Do not import files under `character/sheets/`, `ui/source/`, `ui/previews/`, `ui
 
 The 64×64 files are rendered at their native frame size. The action files remain 96×96 so bats, balls, gloves, and wider poses are not cropped. `getCharacterSprite` exposes a privacy-safe asset ID and plain-language state description for the semantic preview label.
 
-Only the home/away jersey selection changes the current whole-character preview. Body preset, body type, color, hair, face, eyes, lips, cap, and handheld choices are still saved and named in the UI, but cannot be shown independently until composable assets exist. The Setup and Costume previews must retain the visible coverage note; do not imply that a saved option is already represented in the sprite.
+Only the home/away jersey selection changes the current whole-character preview. Body preset, color, hair, face, eyes, lips, cap, and handheld choices are still saved and named in the UI, but cannot be shown independently until composable assets exist. `bodyTypeId` is fixed to `body.type-compact`; the first-launch UI may hide this one-option control, but setup defaults, saved state, accessible appearance summaries, and composition must still use the compact ID. Compact geometry is baked into each body preset, so this ID intentionally renders no separate overlay. The Setup and Costume previews must retain the visible coverage note; do not imply that a saved option is already represented in the sprite.
+
+`body.type-tall` is a deprecated, non-selectable save-compatibility ID with no accepted visual promise. Normalize it to `body.type-compact` before any asset lookup, show the compact result in Setup, Room, and Costume, and persist compact on the next safe save. Never import or render `pet/body/type-tall.png`; its committed bytes are historical only. Unknown future body-type IDs continue through the normal missing/unsupported fallback path rather than being treated as tall.
 
 ### UI and room
 
@@ -58,6 +60,8 @@ Do not use image hue, opacity, animation, or an icon silhouette as the only sign
 
 Material repetition is intentionally visible at handheld-game scale. Break broad surfaces with room geometry and decor, but do not stretch a tile or add filtered gradients over it.
 
+Every character-facing surface must preserve the compact human chibi silhouette established by the style sheet: large head, short torso, and short limbs. A body preset, costume, action, effect, or animation must not elongate the body. This proportion rule applies both to modular composition and whole-character fallbacks.
+
 ## Fallback behavior
 
 `character/poses/idle-front.png` is the visible whole-character fallback; `character/silhouettes/front-idle.png` is the manifest's privacy-safe missing-art silhouette. Which fallback is appropriate depends on whether the failure is an unsupported appearance combination or an asset load failure:
@@ -72,7 +76,8 @@ The app must remain operable without decorative images. Preloading may avoid vis
 ## Current limitations
 
 - Expressions and costume variants are complete characters, not layer overlays.
-- Only home/away jersey selection has a current visual mapping; the other saved appearance categories need the modular files listed in the manifest.
+- Only home/away jersey selection has a current visual mapping; the other variable saved appearance categories need the modular files listed in the manifest. Compact is the only supported body type and is implicit in body preset geometry.
+- Phase A remains failed in independent review and base remediation is active. Existing generated files are not accepted merely because they are present; generated-asset manifest statuses stay unchanged until the full family acceptance gate passes.
 - Action sprites are static key poses, not frame-by-frame animation cycles.
 - No separated room background/decor/furniture/foreground plates exist; the room is assembled from CSS geometry, accepted icons, and material tiles.
 - Dedicated 16×16 drill catalog icons and manifest-defined state-effect strips do not exist.

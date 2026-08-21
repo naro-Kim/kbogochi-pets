@@ -11,7 +11,8 @@
     "sampling": "nearest-neighbor",
     "integerPlacement": true,
     "allDeclaredAssetsArePlaceholders": false,
-    "missingAssetBehavior": "render fallbackAssetId at declared bounds and expose a privacy-safe missing asset ID"
+    "missingAssetBehavior": "render fallbackAssetId at declared bounds and expose a privacy-safe missing asset ID",
+    "characterProportionPolicy": "Every accepted character sprite uses the compact human chibi silhouette; elongated or tall body proportions are rejected."
   },
   "deliverySummary": {
     "delivered": [
@@ -21,7 +22,7 @@
       "opaque repeatable clubhouse material tiles"
     ],
     "notDelivered": [
-      "separately composable body, body-type, color-remap, face, eyes, lips, hair, jersey, cap, and handheld layers",
+      "production acceptance of composable compact body-preset, color-remap, face, eyes, lips, hair, jersey, cap, and handheld layers",
       "multi-frame idle, activity, and completion animation cycles",
       "separated room background, decor, furniture, and foreground plates",
       "dedicated drill catalog icons"
@@ -142,7 +143,7 @@
   },
   "appearanceSlots": {
     "bodyPresetId": ["body.preset-rookie", "body.preset-veteran"],
-    "bodyTypeId": ["body.type-compact", "body.type-tall"],
+    "bodyTypeId": ["body.type-compact"],
     "colorId": ["color.sunset", "color.sky", "color.field"],
     "hairId": ["hair.short-side-part", "hair.curly-crop", "hair.ponytail"],
     "faceId": ["face.cheerful", "face.calm"],
@@ -153,6 +154,19 @@
       "cap": ["costume.cap-navy", "costume.cap-none"],
       "handheld": ["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"]
     }
+  },
+  "legacyAppearanceIds": {
+    "bodyTypeId": [
+      {
+        "id": "body.type-tall",
+        "lifecycle": "deprecated-legacy",
+        "selectable": false,
+        "releaseGating": false,
+        "normalizeTo": "body.type-compact",
+        "runtimePolicy": "Normalize this saved ID to body.type-compact before asset lookup and use compact for all preview, Room, and Costume rendering. Persist the normalized ID on the next safe save.",
+        "visualPromise": "none"
+      }
+    ]
   },
   "assets": [
     {
@@ -262,16 +276,19 @@
     },
     {
       "id": "body.type-compact",
-      "path": "src/assets/pixel/pet/body/type-compact.png",
-      "kind": "body-type-overlay",
+      "path": null,
+      "kind": "body-type-default",
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 56, "name": "baseline" },
       "zIndex": 41,
-      "palette": "pet-indexed-v1",
-      "frames": 1,
-      "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "palette": "none",
+      "frames": 0,
+      "format": "none",
+      "status": "accepted-intentional-no-render",
+      "source": "intentional-no-render-default",
+      "selectable": true,
+      "releaseGating": false,
+      "limitation": "Compact geometry is baked into every supported body preset. This persisted schema ID resolves without an overlay or asset lookup."
     },
     {
       "id": "body.type-tall",
@@ -284,7 +301,12 @@
       "frames": 1,
       "format": "png",
       "status": "placeholder",
-      "source": "not-yet-produced"
+      "source": "historical-committed-draft",
+      "lifecycle": "deprecated-legacy",
+      "selectable": false,
+      "releaseGating": false,
+      "normalizeTo": "body.type-compact",
+      "limitation": "Historical bytes are retained only for repository and save compatibility. This file has no accepted visual promise and must not be generated, imported, previewed, reviewed as a selectable option, or rendered at runtime."
     },
     {
       "id": "color.sunset",
