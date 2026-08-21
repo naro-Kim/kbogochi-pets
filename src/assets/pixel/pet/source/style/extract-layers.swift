@@ -53,9 +53,9 @@ let palette: [RGBA] = [
 ]
 
 let jobs: [Job] = [
-    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v1.png", columns: 3, cell: 0, output: "src/assets/pixel/pet/hair/short-side-part.png", targetX: 21, targetY: 9, targetWidth: 22, targetHeight: 13, allowedPalette: [0, 12, 13, 14]),
-    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v1.png", columns: 3, cell: 1, output: "src/assets/pixel/pet/hair/curly-crop.png", targetX: 20, targetY: 9, targetWidth: 24, targetHeight: 14, allowedPalette: [0, 12, 13, 14]),
-    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v1.png", columns: 3, cell: 2, output: "src/assets/pixel/pet/hair/ponytail.png", targetX: 19, targetY: 9, targetWidth: 27, targetHeight: 16, allowedPalette: [0, 12, 13, 14]),
+    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v2.png", columns: 3, cell: 0, output: "src/assets/pixel/pet/hair/short-side-part.png", targetX: 18, targetY: 8, targetWidth: 28, targetHeight: 20, allowedPalette: [0, 12, 13, 14]),
+    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v2.png", columns: 3, cell: 1, output: "src/assets/pixel/pet/hair/curly-crop.png", targetX: 17, targetY: 8, targetWidth: 30, targetHeight: 21, allowedPalette: [0, 12, 13, 14]),
+    Job(source: "src/assets/pixel/pet/source/style/hair-atlas-v2.png", columns: 3, cell: 2, output: "src/assets/pixel/pet/hair/ponytail.png", targetX: 16, targetY: 8, targetWidth: 36, targetHeight: 25, allowedPalette: [0, 12, 13, 14]),
     Job(source: "src/assets/pixel/pet/source/style/jersey-atlas-v1.png", columns: 2, cell: 0, output: "src/assets/pixel/pet/costume/jersey-home.png", targetX: 18, targetY: 35, targetWidth: 28, targetHeight: 22, allowedPalette: [0, 1, 2, 3, 4, 14]),
     Job(source: "src/assets/pixel/pet/source/style/jersey-atlas-v1.png", columns: 2, cell: 1, output: "src/assets/pixel/pet/costume/jersey-away.png", targetX: 18, targetY: 35, targetWidth: 28, targetHeight: 22, allowedPalette: [0, 1, 2, 3, 4, 14]),
     Job(source: "src/assets/pixel/pet/source/style/cap-navy-v1.png", columns: 1, cell: 0, output: "src/assets/pixel/pet/costume/cap-navy.png", targetX: 17, targetY: 3, targetWidth: 30, targetHeight: 13, allowedPalette: [0, 2, 3, 4, 9, 10, 14]),
@@ -175,10 +175,13 @@ for job in jobs {
             }
         }
     }
-    // Preserve the front-facing eye/face window shared by every first-launch base.
-    // Hair may frame the cheeks, but it must never bake over eyes, lips, or skin.
+    // Preserve the current first-launch eye and mouth registrations. Hair may retain
+    // below-cap fringe and side locks, but it must never bake over facial controls.
     if job.output.contains("/hair/") {
-        for y in 16...34 { for x in 20...44 {
+        for y in 19...24 { for x in 24...39 {
+            output[x, y] = RGBA(r: 0, g: 0, b: 0, a: 0)
+        }}
+        for y in 29...30 { for x in 29...34 {
             output[x, y] = RGBA(r: 0, g: 0, b: 0, a: 0)
         }}
     }
@@ -264,6 +267,33 @@ for (job, anchor) in zip(jobs, manifestAnchors) {
     print("validated \(job.output): visible=\(visible.count) colors=\(colors.count) bounds=\(writtenBounds) anchor=\(anchor)")
 }
 
+func visibleMask(_ asset: Raster, notCoveredBy occluder: Raster) -> Set<Int> {
+    Set(asset.pixels.indices.filter { asset.pixels[$0].a == 255 && occluder.pixels[$0].a == 0 })
+}
+
+let capOccluder = try load("src/assets/pixel/pet/costume/cap-navy.png")
+let hairAssets = try layerPaths.prefix(3).map { try load($0) }
+let hairMasks = hairAssets.map { visibleMask($0, notCoveredBy: capOccluder) }
+let protectedEyes = try load("src/assets/pixel/pet/eyes/round.png")
+let protectedLips = try load("src/assets/pixel/pet/lips/smile.png")
+for (index, hair) in hairAssets.enumerated() {
+    let eyeIntrusions = hair.pixels.indices.filter { hair.pixels[$0].a == 255 && protectedEyes.pixels[$0].a == 255 }.count
+    let lipIntrusions = hair.pixels.indices.filter { hair.pixels[$0].a == 255 && protectedLips.pixels[$0].a == 255 }.count
+    guard eyeIntrusions == 0, lipIntrusions == 0 else { throw NSError(domain: "extract-layers", code: 10, userInfo: [NSLocalizedDescriptionKey: "Hair \(index) occludes protected face controls"])}
+    print("face-safe hair[\(index)]: eyeIntrusions=0 lipIntrusions=0")
+}
+for (index, mask) in hairMasks.enumerated() {
+    guard mask.count >= 32 else { throw NSError(domain: "extract-layers", code: 8, userInfo: [NSLocalizedDescriptionKey: "Hair \(index) has insufficient cap-exposed identity pixels"])}
+    print("cap-exposed hair[\(index)]=\(mask.count)")
+}
+for left in 0..<hairMasks.count { for right in (left + 1)..<hairMasks.count {
+    let symmetricDifference = hairMasks[left].symmetricDifference(hairMasks[right]).count
+    let union = hairMasks[left].union(hairMasks[right]).count
+    let jaccard = union == 0 ? 1.0 : Double(hairMasks[left].intersection(hairMasks[right]).count) / Double(union)
+    guard symmetricDifference >= 20, jaccard <= 0.82 else { throw NSError(domain: "extract-layers", code: 9, userInfo: [NSLocalizedDescriptionKey: "Hair \(left)/\(right) remain insufficiently distinct under cap"])}
+    print("cap-distinct hair[\(left)]/hair[\(right)]: xor=\(symmetricDifference) jaccard=\(String(format: "%.3f", jaccard))")
+}}
+
 let modularBasePath = "src/assets/pixel/pet/body/preset-rookie.png"
 if FileManager.default.fileExists(atPath: root.appendingPathComponent(modularBasePath).path) {
     var base = try load(modularBasePath)
@@ -279,6 +309,15 @@ if FileManager.default.fileExists(atPath: root.appendingPathComponent(modularBas
     let cap = try load("src/assets/pixel/pet/costume/cap-navy.png")
     let glove = try load("src/assets/pixel/pet/costume/handheld-glove.png")
     let ball = try load("src/assets/pixel/pet/costume/handheld-ball.png")
+    let cappedHair = [over(over(base, short), cap), over(over(base, curly), cap), over(over(base, pony), cap)]
+    let cappedHairPaths = [
+        "src/assets/pixel/pet/previews/style/cap-on-short.png",
+        "src/assets/pixel/pet/previews/style/cap-on-curly.png",
+        "src/assets/pixel/pet/previews/style/cap-on-ponytail.png",
+    ]
+    for (preview, path) in zip(cappedHair, cappedHairPaths) { try save(preview, path) }
+    try save(try previewSheet(cappedHairPaths, columns: 3, scale: 1, checkerboard: true), "src/assets/pixel/pet/previews/style/hair-cap-on-native.png")
+    try save(try previewSheet(cappedHairPaths, columns: 3, scale: 4, checkerboard: true), "src/assets/pixel/pet/previews/style/hair-cap-on-4x.png")
     let composites = [
         over(over(over(base, short), home), glove),
         over(over(over(base, curly), away), ball),

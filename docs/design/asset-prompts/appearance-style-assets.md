@@ -6,9 +6,9 @@ This lane supplies the first-launch hair and costume layers declared by `docs/de
 
 | Selection | Runtime path | Manifest anchor | Visible bounds | Visible pixels |
 | --- | --- | --- | --- | ---: |
-| Short side-part | `src/assets/pixel/pet/hair/short-side-part.png` | `hairTop (32,12)` | `(22,9)–(42,15)` | 96 |
-| Curly crop | `src/assets/pixel/pet/hair/curly-crop.png` | `hairTop (32,12)` | `(20,9)–(43,15)` | 101 |
-| Ponytail | `src/assets/pixel/pet/hair/ponytail.png` | `hairTop (32,12)` | `(19,9)–(45,23)` | 104 |
+| Short side-part | `src/assets/pixel/pet/hair/short-side-part.png` | `hairTop (32,12)` | `(18,8)–(45,27)` | 271 |
+| Curly crop | `src/assets/pixel/pet/hair/curly-crop.png` | `hairTop (32,12)` | `(17,8)–(46,28)` | 311 |
+| Ponytail | `src/assets/pixel/pet/hair/ponytail.png` | `hairTop (32,12)` | `(16,9)–(51,32)` | 373 |
 | Home jersey | `src/assets/pixel/pet/costume/jersey-home.png` | `jerseyCollar (32,38)` | `(18,35)–(45,56)` | 359 |
 | Away jersey | `src/assets/pixel/pet/costume/jersey-away.png` | `jerseyCollar (32,38)` | `(18,35)–(45,56)` | 355 |
 | Navy cap | `src/assets/pixel/pet/costume/cap-navy.png` | `capCrown (32,10)` | `(17,3)–(46,15)` | 277 |
@@ -30,13 +30,15 @@ The concept images establish identity, silhouette, costume language, and materia
 
 ## Generation workflow
 
-Four independent calls used the built-in ImageGen workflow: hair, jerseys, cap, and handheld accessories. No CLI/API fallback or model downgrade was used.
+The initial production pass used four independent built-in ImageGen calls: hair, jerseys, cap, and handheld accessories. A fifth built-in edit call redrew only the hair atlas after review found that the cap hid too many identifying pixels. No CLI/API fallback or model downgrade was used.
 
-The generator returned RGBA PNGs with already-transparent backgrounds even though each prompt requested a flat green chroma key. Because the border alpha was already zero, running `remove_chroma_key.py` would have sampled transparency instead of a key color and risked damaging valid pixels. The sources were therefore copied directly into the project and processed as alpha PNGs. This is a recorded built-in-output exception, not a request for native-transparency CLI fallback.
+The initial generator outputs returned RGBA PNGs with already-transparent backgrounds even though the prompts requested a flat green chroma key. Because their border alpha was already zero, running `remove_chroma_key.py` would have sampled transparency instead of a key color and risked damaging valid pixels. Those v1 sources were therefore processed directly as alpha PNGs. The v2 hair-remediation output correctly returned a flat `#05F810` key and was converted with the installed helper using border sampling, soft matte, thresholds `12/220`, and despill. The helper removed 1,244,599 keyed pixels and reported 13,265 partially transparent source pixels before the deterministic binary-alpha runtime reduction.
 
 | Group | Generated source | Fixed grid |
 | --- | --- | --- |
-| Hair | `src/assets/pixel/pet/source/style/hair-atlas-v1.png` | 3 equal columns |
+| Hair, historical | `src/assets/pixel/pet/source/style/hair-atlas-v1.png` | 3 equal columns; superseded |
+| Hair, remediation chroma source | `src/assets/pixel/pet/source/style/hair-atlas-chroma-v2.png` | 3 equal columns |
+| Hair, remediation transparent source | `src/assets/pixel/pet/source/style/hair-atlas-v2.png` | 3 equal columns; current extractor input |
 | Jerseys | `src/assets/pixel/pet/source/style/jersey-atlas-v1.png` | 2 equal columns |
 | Cap | `src/assets/pixel/pet/source/style/cap-navy-v1.png` | 1 square cell |
 | Handhelds | `src/assets/pixel/pet/source/style/handheld-atlas-v1.png` | 2 equal columns |
@@ -52,7 +54,7 @@ swift \
 
 ## Final prompts
 
-### Hair atlas
+### Initial hair atlas (superseded)
 
 ```text
 Use case: stylized-concept
@@ -63,6 +65,26 @@ Style/medium: crisp deliberately placed square pixels, dark navy 1-pixel-equival
 Composition/framing: exact equal-width 3-column horizontal atlas; each hairstyle centered in its cell at identical scale with generous padding; front orthographic view; no overlap.
 Color palette: outline #15213B or near match; hair dark brown #603C2D and highlight brown #A05B32 only.
 Constraints: each cell contains only the declared hair layer pixels; cap-compatible silhouette; no pixels below the equivalent of y=34 in a square character canvas; transparent-removal-ready; no watermark.
+```
+
+### Cap-visibility hair remediation (current)
+
+```text
+Use case: style-transfer
+Asset type: remediation source atlas for three composable Kbogochi hair layers
+Input images: Image 1 is the existing three-column hair atlas to redraw; Image 2 is the exact runtime cap that will be composited above every hair layer; Image 3 is the authoritative Kbogochi pixel-game style and human character identity reference.
+Primary request: Redraw Image 1 as exactly three isolated front-facing HUMAN hairstyles in a strict equal-width horizontal 3-column atlas, left to right: SHORT SIDE-PART, CURLY CROP, PONYTAIL. Each hairstyle must remain unmistakably identifiable after Image 2 is layered above it.
+Required cap-on identity:
+- SHORT SIDE-PART: retain a strong asymmetric brown fringe below the cap brim plus one longer side-lock, with the opposite side visibly shorter.
+- CURLY CROP: retain multiple separated round curl clusters below both cap side panels and below the brim; do not collapse into a smooth arch.
+- PONYTAIL: retain a clearly separated tied rear/right-side tail extending below and outside the cap, plus a modest front lock.
+Layer purity: HAIR PIXELS ONLY. No cap, head, face, peach skin, eyes, eyebrows, ears, neck, body, jersey, shadow, labels, borders, or unrelated pixels.
+Face safety: hair may frame the face but must leave the eye rectangle and central face open. The runtime eye area is x=24..39, y=19..24 on a 64x64 canvas and the mouth center is x=29..34, y=29..30. Distinctive central fringe must end above the eyes; side locks and ponytail may continue outside the eye rectangle.
+Scene/backdrop: perfectly flat solid #00FF00 chroma-key background, one uniform color, no texture, shadow, floor, frame, labels, dividers, or lighting variation. Do not use green in the hairstyles.
+Style/medium: crisp polished late-1990s handheld pixel art, deliberately square pixel clusters, 1-pixel-equivalent dark outline, hard two-step brown shading, no antialiasing, gradients, blur, fuzzy edges, or semi-transparent detail.
+Color palette: dark outline near #20233B or #18243D; hair shadow #754534; hair highlight #B96E46 only.
+Composition/framing: exact 3-column horizontal atlas with equal cells, identical head scale and hairTop registration, generous padding, no overlap. Preserve more below-brim silhouette than the old atlas while remaining cap-compatible.
+Constraints: all three must differ in silhouette, not only shading; no text, watermark, cast/contact shadow, extra object, or cropped hair.
 ```
 
 ### Jersey atlas
@@ -115,15 +137,35 @@ The extraction script fails closed if any runtime image violates the following g
 - every visible pixel belongs to the canonical 15-color system from `src/app/design-system.css`;
 - no visible pixel occurs below `y=56`;
 - the declared manifest anchor lies inside the visible layer bounds.
+- every protected eye and lip pixel remains unoccluded by hair;
+- each hairstyle retains at least 32 visible pixels after the cap is applied;
+- every cap-on hair pair has at least 20 mask-exclusive pixels and a Jaccard similarity no greater than `0.82`.
+
+Measured cap-on evidence:
+
+| Hair | Exposed pixels after cap |
+| --- | ---: |
+| Short side-part | 153 |
+| Curly crop | 202 |
+| Ponytail | 241 |
+
+| Pair | Symmetric difference | Jaccard similarity |
+| --- | ---: | ---: |
+| Short / curly | 55 | 0.732 |
+| Short / ponytail | 128 | 0.510 |
+| Curly / ponytail | 115 | 0.588 |
 
 Visual evidence:
 
 - `src/assets/pixel/pet/previews/style/style-layers-contact-sheet.png`
 - `src/assets/pixel/pet/previews/style/style-anchor-preview.png`
 - `src/assets/pixel/pet/previews/style/style-composite-preview.png`
+- `src/assets/pixel/pet/previews/style/hair-cap-on-native.png`
+- `src/assets/pixel/pet/previews/style/hair-cap-on-4x.png`
+- three 64×64 cap-on sources in `src/assets/pixel/pet/previews/style/cap-on-*.png`
 - six 64×64 composite sources in `src/assets/pixel/pet/previews/style/composite-*.png`
 
-The contact sheet is the layer-purity review. The anchor preview draws the manifest anchor over each checkerboard cell. The accepted composite preview is rebuilt in manifest z-order from the modular rookie body, compact body-type cue, cheerful face, round eyes, smile, selected hair, jersey, optional cap, and optional handheld. Its top row demonstrates all three hairstyles without caps; its bottom row checks cap compatibility and the fileless handheld-none behavior. A whole-sprite prototype is not a valid compositing base because it already contains hair and a costume.
+The contact sheet is the layer-purity review. The anchor preview draws the manifest anchor over each checkerboard cell. The dedicated native and 4× cap-on rows contain no labels, so the silhouette must carry the distinction. The accepted composite preview is rebuilt in manifest z-order from the modular rookie body, compact body-type cue, cheerful face, round eyes, smile, selected hair, jersey, optional cap, and optional handheld. Its top row demonstrates all three hairstyles without caps; its bottom row checks cap compatibility and the fileless handheld-none behavior. A whole-sprite prototype is not a valid compositing base because it already contains hair and a costume.
 
 ## Limitations
 
