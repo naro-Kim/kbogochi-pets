@@ -137,10 +137,34 @@ function Setup() {
   const choose = (key: keyof Appearance, value: string) => setAppearance((previous) => ({ ...previous, [key]: value }));
   const chooseCostume = (slot: string, value: string) => setAppearance((previous) => ({ ...previous, costumeSlots: { ...previous.costumeSlots, [slot]: value } }));
   const submit = async () => { const result = await createPet(name, appearance); if (result) setLocalError(reason(result) ?? "Could not create your pet."); };
+  const scrollAppearance = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const region = event.currentTarget;
+    if (event.key === "End") { event.preventDefault(); region.scrollTop = region.scrollHeight; }
+    else if (event.key === "Home") { event.preventDefault(); region.scrollTop = 0; }
+    else if (event.key === "PageDown") { event.preventDefault(); region.scrollTop += Math.max(24, region.clientHeight - 24); }
+    else if (event.key === "PageUp") { event.preventDefault(); region.scrollTop -= Math.max(24, region.clientHeight - 24); }
+    else if (event.key === "ArrowDown") { event.preventDefault(); region.scrollTop += 20; }
+    else if (event.key === "ArrowUp") { event.preventDefault(); region.scrollTop -= 20; }
+  };
   const option = (title: string, key: keyof Appearance, values: readonly string[]) => <fieldset><legend>{title}</legend><div className="option-grid">{values.map((value) => <PixelButton key={value} aria-pressed={appearance[key] === value} selected={appearance[key] === value} onClick={() => choose(key, value)}>{label(value)}</PixelButton>)}</div></fieldset>;
   return <section className="setup screen"><h1>KBGOCHI PETS</h1><p className="eyebrow">First player setup · {step === "name" ? "1" : "2"}/2</p><div className="setup-main"><PetPreview appearance={appearance} />
     {step === "name" && <div className="setup-panel"><label htmlFor="pet-name">What is your player&apos;s name?</label><input id="pet-name" autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="Name your pet" /><p className={name && !validName(name) ? "error" : "hint"}>{name && !validName(name) ? "Use 1–20 letters or numbers; spaces, hyphens, and apostrophes may appear once between words." : "This name stays on your device."}</p><PixelButton variant="primary" disabled={!validName(name)} onClick={() => setStep("customize")}>Continue</PixelButton></div>}
-    {step === "customize" && <div className="customize-panel">{option("Body preset", "bodyPresetId", APPEARANCE_SLOT_IDS.bodyPresetId)}{option("Color", "colorId", APPEARANCE_SLOT_IDS.colorId)}{option("Hair", "hairId", APPEARANCE_SLOT_IDS.hairId)}{option("Face", "faceId", APPEARANCE_SLOT_IDS.faceId)}{option("Eyes", "eyesId", APPEARANCE_SLOT_IDS.eyesId)}{option("Lips", "lipsId", APPEARANCE_SLOT_IDS.lipsId)}<fieldset><legend>Costume</legend><div className="option-grid">{APPEARANCE_SLOT_IDS.costumeSlots.jersey.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.jersey === value} aria-pressed={appearance.costumeSlots.jersey === value} onClick={() => chooseCostume("jersey", value)}>{label(value)}</PixelButton>)}{APPEARANCE_SLOT_IDS.costumeSlots.cap.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.cap === value} aria-pressed={appearance.costumeSlots.cap === value} onClick={() => chooseCostume("cap", value)}>{label(value)}</PixelButton>)}{APPEARANCE_SLOT_IDS.costumeSlots.handheld.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.handheld === value} aria-pressed={appearance.costumeSlots.handheld === value} onClick={() => chooseCostume("handheld", value)}>{label(value)}</PixelButton>)}</div></fieldset><div className="actions"><PixelButton onClick={() => setStep("name")}>Back</PixelButton><PixelButton variant="primary" onClick={() => setStep("review")}>Review</PixelButton></div></div>}
+    {step === "customize" && <div className="customize-panel">
+      <div className="customize-scroll" role="region" tabIndex={0} aria-label="Appearance options" onKeyDown={scrollAppearance}>
+        {option("Body preset", "bodyPresetId", APPEARANCE_SLOT_IDS.bodyPresetId)}
+        {option("Color", "colorId", APPEARANCE_SLOT_IDS.colorId)}
+        {option("Hair", "hairId", APPEARANCE_SLOT_IDS.hairId)}
+        {option("Face", "faceId", APPEARANCE_SLOT_IDS.faceId)}
+        {option("Eyes", "eyesId", APPEARANCE_SLOT_IDS.eyesId)}
+        {option("Lips", "lipsId", APPEARANCE_SLOT_IDS.lipsId)}
+        <fieldset><legend>Costume</legend><div className="option-grid">
+          {APPEARANCE_SLOT_IDS.costumeSlots.jersey.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.jersey === value} aria-pressed={appearance.costumeSlots.jersey === value} onClick={() => chooseCostume("jersey", value)}>{label(value)}</PixelButton>)}
+          {APPEARANCE_SLOT_IDS.costumeSlots.cap.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.cap === value} aria-pressed={appearance.costumeSlots.cap === value} onClick={() => chooseCostume("cap", value)}>{label(value)}</PixelButton>)}
+          {APPEARANCE_SLOT_IDS.costumeSlots.handheld.map((value) => <PixelButton key={value} selected={appearance.costumeSlots.handheld === value} aria-pressed={appearance.costumeSlots.handheld === value} onClick={() => chooseCostume("handheld", value)}>{label(value)}</PixelButton>)}
+        </div></fieldset>
+      </div>
+      <div className="actions"><PixelButton onClick={() => setStep("name")}>Back</PixelButton><PixelButton variant="primary" onClick={() => setStep("review")}>Review</PixelButton></div>
+    </div>}
     {step === "review" && <div className="setup-panel"><h2>Meet {name.normalize("NFC").trim()}</h2><p>Body: {label(appearance.bodyPresetId)} · {label(presentationBodyTypeId(appearance.bodyTypeId))} · {label(appearance.colorId)}</p><p>Style: {label(appearance.hairId)}, {label(appearance.faceId)}, {label(appearance.eyesId)}, {label(appearance.lipsId)}</p><p>Costume: {label(appearance.costumeSlots.jersey ?? "none")} · {label(appearance.costumeSlots.cap ?? "none")} · {label(appearance.costumeSlots.handheld ?? "none")}</p><p className="hint">Your choices are saved only after you create your pet.</p><div className="actions"><PixelButton onClick={() => setStep("customize")}>Edit</PixelButton><PixelButton variant="primary" disabled={busy} onClick={submit}>{busy ? "Creating your pet…" : pendingTransition ? "Retry create pet" : "Create pet"}</PixelButton></div>{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</div>}
   </div></section>;
 }

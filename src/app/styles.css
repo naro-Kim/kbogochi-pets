@@ -112,6 +112,40 @@ legend {
   min-width: 0;
 }
 
+.setup-main {
+  height: 246px;
+}
+
+.customize-panel {
+  display: grid;
+  max-height: 246px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.customize-scroll {
+  min-height: 0;
+  padding: 1px 4px 8px 1px;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-navy) var(--color-cream);
+  scrollbar-gutter: stable;
+}
+
+.customize-scroll:focus-visible {
+  outline: 0;
+  box-shadow: inset var(--focus-ring);
+}
+
+.customize-panel > .actions {
+  position: static;
+  z-index: 2;
+  padding: 4px 1px 1px;
+  border-top: var(--outline-pixel);
+  margin-top: 0;
+  background: var(--color-paper);
+}
+
 .setup-panel input {
   display: block;
   width: 100%;
