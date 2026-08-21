@@ -28,14 +28,45 @@ describe("first-session UI", () => {
     await waitFor(() => expect(screen.getByTestId("action-train")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Eat" })).toBeEnabled();
   });
-  it("disables every mutation while an activity is active but leaves status accessible", async () => {
+  it("keeps Costume and both ability tracks available while an activity is active", async () => {
     const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
     const base = { ...emptySnapshot(), revision: 1, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
     const active = startActivity(base, DRILLS[0], new Date("2030-01-01T00:00:00Z")); if (!active.ok) throw new Error("fixture");
     useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: { ...base, game: active.value } }) } });
     render(<App />);
-    for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) expect(await screen.findByRole("button", { name })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Ability details" })).toBeEnabled();
+    for (const name of ["Train", "Eat", "Play", "Rest"]) expect(await screen.findByRole("button", { name })).toBeDisabled();
+    const costume = screen.getByRole("button", { name: "Costume" });
+    expect(costume).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Position · 5 stats" })).toBeEnabled();
+    expect(screen.getAllByRole("progressbar")).toHaveLength(3);
+    fireEvent.click(costume);
+    expect(screen.getByRole("dialog", { name: "Costume" })).toBeInTheDocument();
+    expect(screen.getByText("Current activity is preserved on save.")).toBeInTheDocument();
+  });
+  it("blocks every room mutation while a completion receipt is pending", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const pending = {
+      activityId: "activity-pending",
+      definitionId: DRILLS[0].id,
+      resolvedAt: "2030-01-01T00:00:30.000Z",
+      outcome: {
+        requested: DRILLS[0].outcome,
+        appliedAbilityDeltas: {},
+        appliedConditionDeltas: {},
+        cappedKeys: [],
+      },
+      acknowledgedAt: null,
+    };
+    const saved = { ...emptySnapshot(), revision: 2, game: { pet: created.value, activeActivity: null, completionReceipts: [pending] } };
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: saved }) } });
+    render(<App />);
+    expect(await screen.findByRole("dialog", { name: "Result ready" })).toBeInTheDocument();
+    for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
   });
   it("only exposes destructive reset for an explicitly corrupt save", async () => {
     useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "incompatibleNewer", messageId: "save.newer" }) } });
