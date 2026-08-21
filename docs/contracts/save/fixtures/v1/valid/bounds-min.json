@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "revision": 0,
+  "writtenAt": "2030-01-01T00:00:00Z",
+  "ledgerFloorRevision": 0,
+  "commitLedger": [],
+  "game": {
+    "pet": {
+      "id": "p",
+      "name": "김",
+      "appearance": {
+        "bodyPresetId": "a",
+        "bodyTypeId": "b",
+        "colorId": "c",
+        "hairId": "d",
+        "faceId": "e",
+        "eyesId": "f",
+        "lipsId": "g",
+        "costumeSlots": {}
+      },
+      "conditions": { "health": 0, "mood": 0, "energy": 0 },
+      "abilities": {
+        "pitching": { "velocity": 0, "control": 0, "movement": 0, "pitcherFielding": 0, "pitchingStamina": 0 },
+        "positionPlayer": { "contact": 0, "power": 0, "fielding": 0, "throwing": 0, "speed": 0 }
+      }
+    },
+    "activeActivity": null,
+    "completionReceipts": []
+  }
+}

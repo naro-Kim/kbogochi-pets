@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kbogochi.local/contracts/ipc/commands-v1.json",
+  "title": "Kbogochi native IPC messages v1",
+  "oneOf": [
+    { "$ref": "#/$defs/loadSaveRequest" },
+    { "$ref": "#/$defs/commitTransitionRequest" },
+    { "$ref": "#/$defs/resetSaveRequest" },
+    { "$ref": "#/$defs/loadSaveResponse" },
+    { "$ref": "#/$defs/commitTransitionResponse" },
+    { "$ref": "#/$defs/resetSaveResponse" }
+  ],
+  "x-kbogochi-runtimeConstraints": [
+    "Reject IPC input above the implementation's reviewed command-specific byte limit before deserialization.",
+    "All gameplay mutations except acknowledgeCompletion fail with completion-receipt-pending while any receipt is unacknowledged.",
+    "A transition retry must match the retained requestDigest; same transitionId with a different logical request is invalidPayload.",
+    "retryHorizonExceeded and every failure variant perform no mutation.",
+    "Only the D-09 writer-owning process may return mutable ready state or accept commit_transition/reset_save."
+  ],
+  "$defs": {
+    "saveEnvelope": {
+      "$ref": "../save/schema-v1.json"
+    },
+    "gameState": {
+      "$ref": "../save/schema-v1.json#/$defs/gameState"
+    },
+    "appliedOutcome": {
+      "$ref": "../save/schema-v1.json#/$defs/appliedOutcome"
+    },
+    "revision": {
+      "$ref": "../save/schema-v1.json#/$defs/revision"
+    },
+    "stableId": {
+      "$ref": "../save/schema-v1.json#/$defs/stableId"
+    },
+    "transitionKind": {
+      "$ref": "../save/schema-v1.json#/$defs/transitionKind"
+    },
+    "messageId": {
+      "$ref": "../save/schema-v1.json#/$defs/presentationId"
+    },
+    "nullableStableId": {
+      "oneOf": [
+        { "$ref": "#/$defs/stableId" },
+        { "type": "null" }
+      ]
+    },
+    "structuralPrecondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["petId", "activeActivityId", "receiptActivityId"],
+      "properties": {
+        "petId": { "$ref": "#/$defs/nullableStableId" },
+        "activeActivityId": { "$ref": "#/$defs/nullableStableId" },
+        "receiptActivityId": { "$ref": "#/$defs/nullableStableId" }
+      }
+    },
+    "loadSaveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "command"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "load_save" }
+      }
+    },
+    "commitTransitionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "command",
+        "expectedRevision",
+        "transitionId",
+        "kind",
+        "precondition",
+        "proposedGame"
+      ],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "commit_transition" },
+        "expectedRevision": { "$ref": "#/$defs/revision" },
+        "transitionId": { "$ref": "#/$defs/stableId" },
+        "kind": { "$ref": "#/$defs/transitionKind" },
+        "precondition": { "$ref": "#/$defs/structuralPrecondition" },
+        "proposedGame": { "$ref": "#/$defs/gameState" }
+      }
+    },
+    "resetSaveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "command", "transitionId", "expectedRevision", "confirmation"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "reset_save" },
+        "transitionId": { "$ref": "#/$defs/stableId" },
+        "expectedRevision": {
+          "oneOf": [
+            { "$ref": "#/$defs/revision" },
+            { "type": "null" }
+          ]
+        },
+        "confirmation": { "const": "user-confirmed-reset" }
+      }
+    },
+    "loadSaveResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "missing" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "snapshot"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "ready" },
+            "snapshot": { "$ref": "#/$defs/saveEnvelope" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "snapshot", "source", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "recovered" },
+            "snapshot": { "$ref": "#/$defs/saveEnvelope" },
+            "source": { "enum": ["temporary", "backup", "migration"] },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "recoveryId", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "corrupt" },
+            "recoveryId": { "$ref": "#/$defs/stableId" },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "foundSchemaVersion", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "incompatibleNewer" },
+            "foundSchemaVersion": { "type": "integer", "minimum": 2 },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "retryable", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "ioError" },
+            "retryable": { "type": "boolean" },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "mode", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "load_save" },
+            "tag": { "const": "writerOwnershipUnavailable" },
+            "mode": { "enum": ["readOnly", "fatal"] },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        }
+      ]
+    },
+    "commitSuccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "command", "tag", "snapshot", "outcome"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "commit_transition" },
+        "tag": { "const": "committed" },
+        "snapshot": { "$ref": "#/$defs/saveEnvelope" },
+        "outcome": {
+          "oneOf": [
+            { "$ref": "#/$defs/appliedOutcome" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "alreadyCommitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "command", "tag", "snapshot", "committed"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "commit_transition" },
+        "tag": { "const": "alreadyCommitted" },
+        "snapshot": { "$ref": "#/$defs/saveEnvelope" },
+        "committed": { "$ref": "../save/schema-v1.json#/$defs/committedTransitionResult" }
+      }
+    },
+    "snapshotFailureBase": {
+      "type": "object",
+      "required": ["contractVersion", "command", "tag", "snapshot"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "command": { "const": "commit_transition" },
+        "snapshot": { "$ref": "#/$defs/saveEnvelope" }
+      }
+    },
+    "commitTransitionResponse": {
+      "oneOf": [
+        { "$ref": "#/$defs/commitSuccess" },
+        { "$ref": "#/$defs/alreadyCommitted" },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/snapshotFailureBase" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contractVersion", "command", "tag", "snapshot", "ledgerFloorRevision"],
+              "properties": {
+                "contractVersion": { "const": 1 },
+                "command": { "const": "commit_transition" },
+                "tag": { "const": "retryHorizonExceeded" },
+                "snapshot": { "$ref": "#/$defs/saveEnvelope" },
+                "ledgerFloorRevision": { "$ref": "#/$defs/revision" }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "snapshot"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "revisionConflict" },
+            "snapshot": { "$ref": "#/$defs/saveEnvelope" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "snapshot", "reason"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "preconditionFailed" },
+            "snapshot": { "$ref": "#/$defs/saveEnvelope" },
+            "reason": {
+              "enum": [
+                "pet-missing",
+                "pet-already-exists",
+                "activity-active",
+                "activity-missing",
+                "activity-id-mismatch",
+                "activity-not-complete",
+                "activity-already-resolved",
+                "completion-receipt-pending",
+                "receipt-missing",
+                "receipt-already-acknowledged",
+                "transition-shape-mismatch",
+                "save-read-only"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "resource", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "capacityError" },
+            "resource": { "enum": ["saveBytes", "completionReceipts", "commitLedger"] },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "invalidPayload" },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "retryable", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "ioError" },
+            "retryable": { "type": "boolean" },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "mode", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "commit_transition" },
+            "tag": { "const": "writerOwnershipUnavailable" },
+            "mode": { "enum": ["readOnly", "fatal"] },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        }
+      ]
+    },
+    "resetSaveResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "reset_save" },
+            "tag": { "const": "reset" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "retryable", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "reset_save" },
+            "tag": { "const": "ioError" },
+            "retryable": { "type": "boolean" },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractVersion", "command", "tag", "mode", "messageId"],
+          "properties": {
+            "contractVersion": { "const": 1 },
+            "command": { "const": "reset_save" },
+            "tag": { "const": "writerOwnershipUnavailable" },
+            "mode": { "enum": ["readOnly", "fatal"] },
+            "messageId": { "$ref": "#/$defs/messageId" }
+          }
+        }
+      ]
+    }
+  }
+}

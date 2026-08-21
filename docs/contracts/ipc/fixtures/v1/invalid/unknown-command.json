@@ -1,0 +1,5 @@
+{
+  "contractVersion": 1,
+  "command": "read_arbitrary_path",
+  "path": "/tmp/save.json"
+}

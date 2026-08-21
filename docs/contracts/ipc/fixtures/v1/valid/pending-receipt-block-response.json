@@ -1,0 +1,104 @@
+{
+  "contractVersion": 1,
+  "command": "commit_transition",
+  "tag": "preconditionFailed",
+  "snapshot": {
+    "schemaVersion": 1,
+    "revision": 7,
+    "writtenAt": "2026-08-21T06:00:00.000Z",
+    "ledgerFloorRevision": 7,
+    "commitLedger": [
+      {
+        "transitionId": "transition-resolve-tee-001",
+        "kind": "resolveActivity",
+        "revision": 7,
+        "subjectActivityId": "activity-tee-001",
+        "pinned": true,
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "committed": {
+          "revision": 7,
+          "writtenAt": "2026-08-21T06:00:00.000Z",
+          "game": {
+            "pet": {
+              "id": "pet-001",
+              "name": "Rookie",
+              "appearance": {
+                "bodyPresetId": "body-rookie",
+                "bodyTypeId": "body-type-a",
+                "colorId": "palette-home",
+                "hairId": "hair-short-01",
+                "faceId": "face-round-01",
+                "eyesId": "eyes-bright-01",
+                "lipsId": "lips-smile-01",
+                "costumeSlots": {}
+              },
+              "conditions": { "health": 80, "mood": 72, "energy": 0 },
+              "abilities": {
+                "pitching": { "velocity": 10, "control": 10, "movement": 10, "pitcherFielding": 10, "pitchingStamina": 10 },
+                "positionPlayer": { "contact": 100, "power": 12, "fielding": 10, "throwing": 10, "speed": 10 }
+              }
+            },
+            "activeActivity": null,
+            "completionReceipts": [
+              {
+                "activityId": "activity-tee-001",
+                "definitionId": "tee-batting",
+                "resolvedAt": "2026-08-21T06:00:00.000Z",
+                "outcome": {
+                  "requested": { "abilityDeltas": { "contact": 5 }, "conditionDeltas": { "energy": -12 }, "presentationId": "result.tee-batting.complete" },
+                  "appliedAbilityDeltas": { "contact": 2 },
+                  "appliedConditionDeltas": { "energy": -5 },
+                  "cappedKeys": ["contact", "energy"]
+                },
+                "acknowledgedAt": null
+              }
+            ]
+          },
+          "outcome": {
+            "requested": { "abilityDeltas": { "contact": 5 }, "conditionDeltas": { "energy": -12 }, "presentationId": "result.tee-batting.complete" },
+            "appliedAbilityDeltas": { "contact": 2 },
+            "appliedConditionDeltas": { "energy": -5 },
+            "cappedKeys": ["contact", "energy"]
+          }
+        }
+      }
+    ],
+    "game": {
+      "pet": {
+        "id": "pet-001",
+        "name": "Rookie",
+        "appearance": {
+          "bodyPresetId": "body-rookie",
+          "bodyTypeId": "body-type-a",
+          "colorId": "palette-home",
+          "hairId": "hair-short-01",
+          "faceId": "face-round-01",
+          "eyesId": "eyes-bright-01",
+          "lipsId": "lips-smile-01",
+          "costumeSlots": {}
+        },
+        "conditions": { "health": 80, "mood": 72, "energy": 0 },
+        "abilities": {
+          "pitching": { "velocity": 10, "control": 10, "movement": 10, "pitcherFielding": 10, "pitchingStamina": 10 },
+          "positionPlayer": { "contact": 100, "power": 12, "fielding": 10, "throwing": 10, "speed": 10 }
+        }
+      },
+      "activeActivity": null,
+      "completionReceipts": [
+        {
+          "activityId": "activity-tee-001",
+          "definitionId": "tee-batting",
+          "resolvedAt": "2026-08-21T06:00:00.000Z",
+          "outcome": {
+            "requested": { "abilityDeltas": { "contact": 5 }, "conditionDeltas": { "energy": -12 }, "presentationId": "result.tee-batting.complete" },
+            "appliedAbilityDeltas": { "contact": 2 },
+            "appliedConditionDeltas": { "energy": -5 },
+            "cappedKeys": ["contact", "energy"]
+          },
+          "acknowledgedAt": null
+        }
+      ]
+    }
+  },
+  "reason": "completion-receipt-pending"
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "writtenAt": "2030-01-01T00:00:00.000Z",
+  "ledgerFloorRevision": 2,
+  "commitLedger": [],
+  "game": {
+    "pet": null,
+    "activeActivity": {
+      "id": "activity-rest-001",
+      "kind": "rest",
+      "definitionId": "care-rest",
+      "definitionVersion": 1,
+      "startedAt": "2030-01-01T00:05:00.000Z",
+      "completesAt": "2030-01-01T00:04:59.999Z",
+      "plannedOutcome": {
+        "abilityDeltas": {},
+        "conditionDeltas": { "energy": 5 },
+        "presentationId": "result.care-rest.v1"
+      }
+    },
+    "completionReceipts": []
+  }
+}

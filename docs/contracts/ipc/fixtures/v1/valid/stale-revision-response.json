@@ -1,0 +1,13 @@
+{
+  "contractVersion": 1,
+  "command": "commit_transition",
+  "tag": "revisionConflict",
+  "snapshot": {
+    "schemaVersion": 1,
+    "revision": 8,
+    "writtenAt": "2030-01-02T00:00:00.000Z",
+    "ledgerFloorRevision": 8,
+    "commitLedger": [],
+    "game": { "pet": null, "activeActivity": null, "completionReceipts": [] }
+  }
+}

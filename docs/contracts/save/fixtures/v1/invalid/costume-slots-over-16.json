@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "writtenAt": "2030-01-01T00:00:00.000Z",
+  "ledgerFloorRevision": 1,
+  "commitLedger": [],
+  "game": {
+    "pet": {
+      "id": "pet-001",
+      "name": "Rookie",
+      "appearance": {
+        "bodyPresetId": "body-rookie",
+        "bodyTypeId": "body-type-a",
+        "colorId": "palette-home",
+        "hairId": "hair-short-01",
+        "faceId": "face-round-01",
+        "eyesId": "eyes-bright-01",
+        "lipsId": "lips-smile-01",
+        "costumeSlots": {
+          "slot-01": null,
+          "slot-02": null,
+          "slot-03": null,
+          "slot-04": null,
+          "slot-05": null,
+          "slot-06": null,
+          "slot-07": null,
+          "slot-08": null,
+          "slot-09": null,
+          "slot-10": null,
+          "slot-11": null,
+          "slot-12": null,
+          "slot-13": null,
+          "slot-14": null,
+          "slot-15": null,
+          "slot-16": null,
+          "slot-17": null
+        }
+      },
+      "conditions": { "health": 50, "mood": 50, "energy": 50 },
+      "abilities": {
+        "pitching": { "velocity": 10, "control": 10, "movement": 10, "pitcherFielding": 10, "pitchingStamina": 10 },
+        "positionPlayer": { "contact": 10, "power": 10, "fielding": 10, "throwing": 10, "speed": 10 }
+      }
+    },
+    "activeActivity": null,
+    "completionReceipts": []
+  }
+}

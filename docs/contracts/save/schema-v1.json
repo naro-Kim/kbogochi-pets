@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kbogochi.local/contracts/save/schema-v1.json",
+  "title": "Kbogochi gameplay save envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "writtenAt",
+    "ledgerFloorRevision",
+    "commitLedger",
+    "game"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "revision": { "$ref": "#/$defs/revision" },
+    "writtenAt": { "$ref": "#/$defs/utcInstant" },
+    "ledgerFloorRevision": { "$ref": "#/$defs/revision" },
+    "commitLedger": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/commitLedgerEntry" }
+    },
+    "game": { "$ref": "#/$defs/gameState" }
+  },
+  "x-kbogochi-runtimeConstraints": [
+    "Reject input larger than 1048576 bytes before deserialization or allocation.",
+    "Reject JSON nesting depth greater than 16 before domain use.",
+    "Require ledgerFloorRevision <= revision and every retained ledger revision <= revision.",
+    "Normalize pet names to Unicode NFC and trim outer whitespace before validation and persistence.",
+    "Require pet names to contain 1..20 Unicode grapheme clusters and no more than 80 UTF-8 bytes.",
+    "Reject controls, line breaks, bidi controls, invisible format characters, leading/trailing separators, and repeated separators in pet names.",
+    "Require all asset/catalog IDs to exist in the applicable versioned manifest/catalog.",
+    "Require all UTC instants to be semantically valid and ordered for their containing structure.",
+    "Require condition and ability integers to fit the approved D-01 table; schema-v1 does not choose those product values.",
+    "An activity ID cannot be both active and receipted, and an activity ID has at most one receipt.",
+    "Normal state has at most one unacknowledged receipt; multiple pending receipts are recovery-only and sorted by resolvedAt then activityId.",
+    "Ledger entries for the current active activity or an unacknowledged receipt are pinned; an unacknowledged receipt is never evicted.",
+    "Every retained transitionId is unique; every receipt activityId is unique."
+  ],
+  "$defs": {
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "safeInteger": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "positiveVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "stableId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "presentationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "petName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "pattern": "^[\\p{L}\\p{Nd}]+(?:[ '-][\\p{L}\\p{Nd}]+)*$",
+      "x-kbogochi-runtimeConstraints": [
+        "JSON Schema length is not the authoritative grapheme or byte count.",
+        "Apply NFC plus trim, then require 1..20 grapheme clusters and <=80 UTF-8 bytes."
+      ]
+    },
+    "utcInstant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{3})?Z$"
+    },
+    "conditionKey": {
+      "enum": ["health", "mood", "energy"]
+    },
+    "abilityKey": {
+      "enum": [
+        "velocity",
+        "control",
+        "movement",
+        "pitcherFielding",
+        "pitchingStamina",
+        "contact",
+        "power",
+        "fielding",
+        "throwing",
+        "speed"
+      ]
+    },
+    "outcomeKey": {
+      "enum": [
+        "velocity",
+        "control",
+        "movement",
+        "pitcherFielding",
+        "pitchingStamina",
+        "contact",
+        "power",
+        "fielding",
+        "throwing",
+        "speed",
+        "health",
+        "mood",
+        "energy"
+      ]
+    },
+    "abilityDeltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "velocity": { "$ref": "#/$defs/safeInteger" },
+        "control": { "$ref": "#/$defs/safeInteger" },
+        "movement": { "$ref": "#/$defs/safeInteger" },
+        "pitcherFielding": { "$ref": "#/$defs/safeInteger" },
+        "pitchingStamina": { "$ref": "#/$defs/safeInteger" },
+        "contact": { "$ref": "#/$defs/safeInteger" },
+        "power": { "$ref": "#/$defs/safeInteger" },
+        "fielding": { "$ref": "#/$defs/safeInteger" },
+        "throwing": { "$ref": "#/$defs/safeInteger" },
+        "speed": { "$ref": "#/$defs/safeInteger" }
+      }
+    },
+    "conditionDeltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "health": { "$ref": "#/$defs/safeInteger" },
+        "mood": { "$ref": "#/$defs/safeInteger" },
+        "energy": { "$ref": "#/$defs/safeInteger" }
+      }
+    },
+    "activityOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["abilityDeltas", "conditionDeltas", "presentationId"],
+      "properties": {
+        "abilityDeltas": { "$ref": "#/$defs/abilityDeltas" },
+        "conditionDeltas": { "$ref": "#/$defs/conditionDeltas" },
+        "presentationId": { "$ref": "#/$defs/presentationId" }
+      }
+    },
+    "appliedOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "appliedAbilityDeltas",
+        "appliedConditionDeltas",
+        "cappedKeys"
+      ],
+      "properties": {
+        "requested": { "$ref": "#/$defs/activityOutcome" },
+        "appliedAbilityDeltas": { "$ref": "#/$defs/abilityDeltas" },
+        "appliedConditionDeltas": { "$ref": "#/$defs/conditionDeltas" },
+        "cappedKeys": {
+          "type": "array",
+          "maxItems": 13,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/outcomeKey" }
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bodyPresetId",
+        "bodyTypeId",
+        "colorId",
+        "hairId",
+        "faceId",
+        "eyesId",
+        "lipsId",
+        "costumeSlots"
+      ],
+      "properties": {
+        "bodyPresetId": { "$ref": "#/$defs/stableId" },
+        "bodyTypeId": { "$ref": "#/$defs/stableId" },
+        "colorId": { "$ref": "#/$defs/stableId" },
+        "hairId": { "$ref": "#/$defs/stableId" },
+        "faceId": { "$ref": "#/$defs/stableId" },
+        "eyesId": { "$ref": "#/$defs/stableId" },
+        "lipsId": { "$ref": "#/$defs/stableId" },
+        "costumeSlots": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": { "$ref": "#/$defs/stableId" },
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/stableId" },
+              { "type": "null" }
+            ]
+          }
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["health", "mood", "energy"],
+      "properties": {
+        "health": { "$ref": "#/$defs/safeInteger" },
+        "mood": { "$ref": "#/$defs/safeInteger" },
+        "energy": { "$ref": "#/$defs/safeInteger" }
+      }
+    },
+    "pitchingAbilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["velocity", "control", "movement", "pitcherFielding", "pitchingStamina"],
+      "properties": {
+        "velocity": { "$ref": "#/$defs/safeInteger" },
+        "control": { "$ref": "#/$defs/safeInteger" },
+        "movement": { "$ref": "#/$defs/safeInteger" },
+        "pitcherFielding": { "$ref": "#/$defs/safeInteger" },
+        "pitchingStamina": { "$ref": "#/$defs/safeInteger" }
+      }
+    },
+    "positionAbilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contact", "power", "fielding", "throwing", "speed"],
+      "properties": {
+        "contact": { "$ref": "#/$defs/safeInteger" },
+        "power": { "$ref": "#/$defs/safeInteger" },
+        "fielding": { "$ref": "#/$defs/safeInteger" },
+        "throwing": { "$ref": "#/$defs/safeInteger" },
+        "speed": { "$ref": "#/$defs/safeInteger" }
+      }
+    },
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pitching", "positionPlayer"],
+      "properties": {
+        "pitching": { "$ref": "#/$defs/pitchingAbilities" },
+        "positionPlayer": { "$ref": "#/$defs/positionAbilities" }
+      }
+    },
+    "pet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "appearance", "conditions", "abilities"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "name": { "$ref": "#/$defs/petName" },
+        "appearance": { "$ref": "#/$defs/appearance" },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "abilities": { "$ref": "#/$defs/abilities" }
+      }
+    },
+    "timedActivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "definitionId",
+        "definitionVersion",
+        "startedAt",
+        "completesAt",
+        "plannedOutcome"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "kind": { "enum": ["training", "play", "rest"] },
+        "definitionId": { "$ref": "#/$defs/stableId" },
+        "definitionVersion": { "$ref": "#/$defs/positiveVersion" },
+        "startedAt": { "$ref": "#/$defs/utcInstant" },
+        "completesAt": { "$ref": "#/$defs/utcInstant" },
+        "plannedOutcome": { "$ref": "#/$defs/activityOutcome" }
+      },
+      "x-kbogochi-runtimeConstraints": [
+        "Require completesAt >= startedAt after parsing normalized UTC instants."
+      ]
+    },
+    "completionReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activityId", "definitionId", "resolvedAt", "outcome", "acknowledgedAt"],
+      "properties": {
+        "activityId": { "$ref": "#/$defs/stableId" },
+        "definitionId": { "$ref": "#/$defs/stableId" },
+        "resolvedAt": { "$ref": "#/$defs/utcInstant" },
+        "outcome": { "$ref": "#/$defs/appliedOutcome" },
+        "acknowledgedAt": {
+          "oneOf": [
+            { "$ref": "#/$defs/utcInstant" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "x-kbogochi-runtimeConstraints": [
+        "If acknowledgedAt is present, require acknowledgedAt >= resolvedAt."
+      ]
+    },
+    "gameState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pet", "activeActivity", "completionReceipts"],
+      "properties": {
+        "pet": {
+          "oneOf": [
+            { "$ref": "#/$defs/pet" },
+            { "type": "null" }
+          ]
+        },
+        "activeActivity": {
+          "oneOf": [
+            { "$ref": "#/$defs/timedActivity" },
+            { "type": "null" }
+          ]
+        },
+        "completionReceipts": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/completionReceipt" }
+        }
+      }
+    },
+    "transitionKind": {
+      "enum": [
+        "createPet",
+        "updateAppearance",
+        "startActivity",
+        "resolveActivity",
+        "acknowledgeCompletion",
+        "applyImmediateCare"
+      ]
+    },
+    "committedTransitionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "writtenAt", "game", "outcome"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/revision" },
+        "writtenAt": { "$ref": "#/$defs/utcInstant" },
+        "game": { "$ref": "#/$defs/gameState" },
+        "outcome": {
+          "oneOf": [
+            { "$ref": "#/$defs/appliedOutcome" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "commitLedgerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transitionId",
+        "kind",
+        "revision",
+        "subjectActivityId",
+        "pinned",
+        "requestDigest",
+        "committed"
+      ],
+      "properties": {
+        "transitionId": { "$ref": "#/$defs/stableId" },
+        "kind": { "$ref": "#/$defs/transitionKind" },
+        "revision": { "$ref": "#/$defs/revision" },
+        "subjectActivityId": {
+          "oneOf": [
+            { "$ref": "#/$defs/stableId" },
+            { "type": "null" }
+          ]
+        },
+        "pinned": { "type": "boolean" },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "committed": { "$ref": "#/$defs/committedTransitionResult" }
+      },
+      "x-kbogochi-runtimeConstraints": [
+        "transitionId is unique in the ledger.",
+        "committed.revision equals revision.",
+        "requestDigest is calculated over the canonical logical request and detects same-ID/different-payload retries."
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "revision": 0,
+  "writtenAt": "2030-01-01T00:00:00.000Z",
+  "ledgerFloorRevision": 0,
+  "commitLedger": [],
+  "game": { "pet": null, "activeActivity": null, "completionReceipts": [] },
+  "cloudSyncToken": "not-allowed"
+}

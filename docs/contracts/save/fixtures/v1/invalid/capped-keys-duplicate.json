@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "writtenAt": "2030-01-01T00:05:00.000Z",
+  "ledgerFloorRevision": 2,
+  "commitLedger": [],
+  "game": {
+    "pet": null,
+    "activeActivity": null,
+    "completionReceipts": [
+      {
+        "activityId": "activity-tee-001",
+        "definitionId": "tee-batting",
+        "resolvedAt": "2030-01-01T00:05:00.000Z",
+        "outcome": {
+          "requested": { "abilityDeltas": { "contact": 5 }, "conditionDeltas": {}, "presentationId": "result.tee-batting.v1" },
+          "appliedAbilityDeltas": { "contact": 0 },
+          "appliedConditionDeltas": {},
+          "cappedKeys": ["contact", "contact"]
+        },
+        "acknowledgedAt": null
+      }
+    ]
+  }
+}

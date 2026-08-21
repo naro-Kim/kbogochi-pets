@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 2,
+  "revision": 9,
+  "writtenAt": "2030-01-03T00:00:00.000Z",
+  "ledgerFloorRevision": 9,
+  "commitLedger": [],
+  "game": { "pet": null, "activeActivity": null, "completionReceipts": [] }
+}

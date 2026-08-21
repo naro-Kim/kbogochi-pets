@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "writtenAt": "2030-01-01T00:00:00.000Z",
+  "ledgerFloorRevision": 1,
+  "commitLedger": [],
+  "game": {
+    "pet": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "abcdefghijklmnopqrst",
+      "appearance": {
+        "bodyPresetId": "body-rookie",
+        "bodyTypeId": "body-type-a",
+        "colorId": "palette-home",
+        "hairId": "hair-short-01",
+        "faceId": "face-round-01",
+        "eyesId": "eyes-bright-01",
+        "lipsId": "lips-smile-01",
+        "costumeSlots": {
+          "slot-01": null,
+          "slot-02": null,
+          "slot-03": null,
+          "slot-04": null,
+          "slot-05": null,
+          "slot-06": null,
+          "slot-07": null,
+          "slot-08": null,
+          "slot-09": null,
+          "slot-10": null,
+          "slot-11": null,
+          "slot-12": null,
+          "slot-13": null,
+          "slot-14": null,
+          "slot-15": null,
+          "slot-16": null
+        }
+      },
+      "conditions": { "health": 100, "mood": 100, "energy": 100 },
+      "abilities": {
+        "pitching": { "velocity": 100, "control": 100, "movement": 100, "pitcherFielding": 100, "pitchingStamina": 100 },
+        "positionPlayer": { "contact": 100, "power": 100, "fielding": 100, "throwing": 100, "speed": 100 }
+      }
+    },
+    "activeActivity": null,
+    "completionReceipts": [
+      {
+        "activityId": "activity-max-001",
+        "definitionId": "conditioning",
+        "resolvedAt": "2030-01-01T00:00:00.000Z",
+        "outcome": {
+          "requested": {
+            "abilityDeltas": {
+              "velocity": 1,
+              "control": 1,
+              "movement": 1,
+              "pitcherFielding": 1,
+              "pitchingStamina": 1,
+              "contact": 1,
+              "power": 1,
+              "fielding": 1,
+              "throwing": 1,
+              "speed": 1
+            },
+            "conditionDeltas": { "health": 1, "mood": 1, "energy": 1 },
+            "presentationId": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+          },
+          "appliedAbilityDeltas": {
+            "velocity": 0,
+            "control": 0,
+            "movement": 0,
+            "pitcherFielding": 0,
+            "pitchingStamina": 0,
+            "contact": 0,
+            "power": 0,
+            "fielding": 0,
+            "throwing": 0,
+            "speed": 0
+          },
+          "appliedConditionDeltas": { "health": 0, "mood": 0, "energy": 0 },
+          "cappedKeys": [
+            "velocity",
+            "control",
+            "movement",
+            "pitcherFielding",
+            "pitchingStamina",
+            "contact",
+            "power",
+            "fielding",
+            "throwing",
+            "speed",
+            "health",
+            "mood",
+            "energy"
+          ]
+        },
+        "acknowledgedAt": "2030-01-01T00:00:01.000Z"
+      }
+    ]
+  }
+}

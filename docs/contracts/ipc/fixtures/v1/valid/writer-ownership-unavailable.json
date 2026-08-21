@@ -1,0 +1,7 @@
+{
+  "contractVersion": 1,
+  "command": "load_save",
+  "tag": "writerOwnershipUnavailable",
+  "mode": "fatal",
+  "messageId": "error.save.writer-ownership-unavailable"
+}
