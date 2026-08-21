@@ -6,8 +6,8 @@ Phase A passes its compact-only appearance gate:
 
 - **1,728 / 1,728** legal selections validated.
 - **21 / 21** referenced PNG assets exist, are nonblank, have the required
-  dimensions, use binary alpha, stay inside the approved 15-color palette, and
-  contain no visible pixel below y=56.
+  dimensions, use binary alpha, stay inside the approved refined-character-v2
+  vocabulary, and contain no visible pixel below y=56.
 - **0 failures** across missing asset, blank asset, dimensions, alpha, palette,
   or y-bound checks.
 - **1,728 unique composite hashes** from 1,728 selection keys.
@@ -18,11 +18,17 @@ Phase A passes its compact-only appearance gate:
   either fileless choice.
 - The designated 40 cells in P01–P10 cover **216 / 216** required cross-family
   value pairs, with an empty missing-pair list.
+- Option-distinction checks compare every alternative in all nine variable
+  families and report **zero identical pairs**.
 
 Machine-readable evidence is
 `src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json`.
 The stable aggregate composite SHA-256 is
-`e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64`.
+`030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`.
+Generation, refined extraction, palette extension, contact sheets, and the
+visual-verdict PASS 92 are recorded in
+[Appearance Refined Style v2](./appearance-refined-style-v2.md); the accepted
+repaint and regenerated QA evidence are committed in `33b14ae`.
 
 ## Deterministic runner
 
@@ -98,6 +104,28 @@ finished composite is then independently checked for nonblank coverage, exact
 64×64 dimensions, alpha in `{0,255}`, palette membership, and maximum visible y
 of 56. The runner hashes raw RGBA bytes and folds the ordered
 `selection-key + hash` sequence into the reported aggregate SHA-256.
+
+The accepted palette is the original 15 UI/environment colors plus eight
+character-only refined shades: `#FFDDA6`, `#F5B068`, `#D87945`, `#4C72B1`,
+`#25396A`, `#D8C08B`, `#D07B39`, and `#FFFFFF`. These extra shades are scoped to
+character assets and review composites.
+
+### Option-distinction evidence
+
+The exhaustive runner holds every other choice constant, changes one family,
+and counts changed RGBA pixels. All families have `zeroDifferencePairs: 0`:
+
+| Family | Compared pairs | Minimum changed pixels |
+|---|---:|---:|
+| Body preset | 864 | 83 |
+| Color | 1,152 | 2 |
+| Face | 864 | 8 |
+| Eyes | 864 | 4 |
+| Lips | 864 | 5 |
+| Hair | 1,152 | 130 |
+| Jersey | 864 | 391 |
+| Cap | 864 | 376 |
+| Handheld | 1,152 | 148 |
 
 ## Visual evidence sheets
 
@@ -220,6 +248,11 @@ Manual review of all four native sheets and the 4× context sheet found:
 - No tall/long geometry appears anywhere.
 - Native, Setup 2×, and Room 2× examples retain hard square pixels with no
   smoothing or fractional scale.
+
+The separate refined-layer contact sheet and representative composite sheet
+received visual-verdict **PASS 92**. That verdict covers static character style,
+not first-launch screen layout; the scrolling/clipping remediation still needs
+an independent UI recheck.
 
 ## Coverage limits
 

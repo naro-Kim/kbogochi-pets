@@ -1,5 +1,10 @@
 # Kbogochi composable appearance style assets
 
+> Historical v1 provenance: refined-character-v2 has replaced the runtime hair
+> and costume pixels. Current generation, extraction, palette, and visual
+> acceptance are recorded in
+> [Appearance Refined Style v2](./appearance-refined-style-v2.md).
+
 This lane supplies the first-launch hair and costume layers declared by `docs/design/asset-manifest.json`. The assets are independent 64×64 overlays, not whole-character sprites. They preserve the clearly human chibi identity from the approved style sheet and corrected room concept while keeping face, skin, body, and unrelated costume pixels out of every layer.
 
 ## Runtime inventory

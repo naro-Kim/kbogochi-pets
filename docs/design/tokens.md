@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Version:** 1.0
+- **Version:** 1.1
 - **Grid:** 1 logical pixel; all layout/sprite coordinates are integers
 - **Style:** affectionate colorful clubhouse, clean dark outlines, warm materials, baseball accents
 
@@ -27,6 +27,23 @@ Use the named tokens, not one-off colors. Palette names describe role, not a gam
 | `wood` | `#B96E46` | Furniture midtone |
 | `wood-dark` | `#754534` | Furniture shadow |
 | `night` | `#18243D` | Letterbox, modal scrim base |
+
+### Refined character-only shades
+
+Refined-character-v2 extends the palette only inside pet appearance PNGs and
+their review composites. These are asset-material shades, not semantic frontend
+tokens; UI components must continue using the base table above.
+
+| Token | Hex | Use |
+|---|---|---|
+| `skin-light` | `#FFDDA6` | Human head, ears, arms, and legs |
+| `skin-mid` | `#F5B068` | Warm skin modeling |
+| `skin-shadow` | `#D87945` | Deep skin accent |
+| `navy-light` | `#4C72B1` | Cap, uniform, and shoe highlight |
+| `navy-shadow` | `#25396A` | Cap, uniform, and shoe shadow |
+| `cream-shadow` | `#D8C08B` | Uniform and underlayer depth |
+| `wood-light` | `#D07B39` | Hair and glove highlight |
+| `eye-highlight` | `#FFFFFF` | Eye glint only |
 
 ## Typography and borders
 
@@ -57,7 +74,7 @@ Use the named tokens, not one-off colors. Palette names describe role, not a gam
 - Source PNG assets are indexed/RGBA with transparent backgrounds, designed on the declared native dimensions in the manifest. Never scale an individual sprite fractionally.
 - Current extracted character and UI prototype PNGs are RGBA; material tiles are opaque RGB. Source sheets/contact sheets/previews are review artifacts and must not be imported by runtime UI.
 - `image-rendering: pixelated` is required, with browser fallback validated by QA. CSS blur, gradients, opacity-only affordances, anti-aliased vector icons, and subpixel translations are prohibited inside the logical canvas.
-- Pet and room use 1 px dark outlines, one midtone, one shadow, and one highlight per local material. Reserve `paper`/`sky` highlights for readability; do not add a second unrelated palette per costume.
+- Pet and room use 1 px dark outlines with controlled hard-edged material shades. Refined pet assets may use the character-only extension above; room and UI remain on the base vocabulary. Do not add a second unrelated palette per costume.
 - Decorative loops: idle pet 2 frames at 500 ms/frame; active cue 2 frames at 400 ms/frame; one-shot completion sparkle 3 frames at 120 ms/frame. Do not loop a completion celebration indefinitely.
 - The current character action/pose files are single presentation frames. Until real cycles exist, use static state changes (or integer CSS translation that respects reduced motion) rather than inventing frames from source-sheet crops at runtime.
 - Reduced motion uses the first/static frame. Animation never communicates timer completion, availability, validation, or an unacknowledged receipt by itself.

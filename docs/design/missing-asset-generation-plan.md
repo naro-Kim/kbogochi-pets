@@ -4,7 +4,7 @@
 
 This is the ImageGen-ready production plan for every remaining placeholder in the canonical [asset manifest](./asset-manifest.json), plus the completion record for accepted Phase A appearance assets. The manifest is authoritative for IDs, paths, dimensions, frames, anchors, status, and body-color derivative lookup; this plan supplies ordering and acceptance gates.
 
-Appearance selection is part of the first-launch path (`Setup → appearance preview → confirm → Room`). Phase A **static asset and QA gates have passed**, but frontend rollout remains release-gating: Setup preview, confirmation, persisted Room, and Costume must use the accepted composite consistently before the whole-character fallback or coverage note may be removed.
+Appearance selection is part of the first-launch path (`Setup → appearance preview → confirm → Room`). Phase A refined static assets and modular integration are implemented: Setup, confirmation, idle Room, and Costume share the accepted manifest-backed composite, while active/result states retain whole-sprite presentations and errors remain atomic silhouettes. Full UI acceptance remains open pending an independent recheck of the first-launch scrolling/clipping remediation.
 
 Manifest v2 retains **13** entries whose asset `status` is `placeholder`:
 
@@ -12,9 +12,9 @@ Manifest v2 retains **13** entries whose asset `status` is `placeholder`:
 - All 20 file-backed Phase A manifest assets are `delivered-prototype` candidates accepted by the static asset gate.
 - `body.type-compact`, `costume.cap-none`, and `costume.handheld-none` are accepted intentional-no-render selections.
 - `body.type-tall` is rejected deprecated legacy art: non-selectable, non-gating, excluded from lookup and QA, and normalized to compact when loading a legacy save.
-- `pet.fallback-silhouette` remains delivered and active until frontend modular integration passes.
+- `pet.fallback-silhouette` remains the active loading/error/unknown-ID fallback. The old appearance coverage note is removed from runtime.
 
-Phase A asset acceptance is backed by commits `a49566dfd0454ef239edb47631fe38efb0702b10` and `f2b4a5db1f4a961f9a05b5d3129449da91cc9f08`, the [QA evidence record](./asset-prompts/appearance-phase-a-qa.md), and its [machine summary](../../src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json). The stable aggregate composite SHA-256 is `e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64`.
+Phase A acceptance is backed by refined asset commit `33b14ae`, the [Refined Style v2 generation record](./asset-prompts/appearance-refined-style-v2.md), [QA evidence record](./asset-prompts/appearance-phase-a-qa.md), and [machine summary](../../src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json). The refined visual verdict is PASS 92 and the stable aggregate composite SHA-256 is `030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`. Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements the modular runtime handoff.
 
 For remaining generated art, use built-in ImageGen and make **one built-in call per distinct sheet or standalone asset job**; never combine unrelated jobs in one call. Do not switch to the CLI/API path unless the user explicitly requests it or approves a true-native-transparency fallback after the built-in chroma-key workflow fails. Phase A generation is complete; A01–A11 below are retained as provenance and must not be rerun without a rejected-family remediation.
 
@@ -27,13 +27,14 @@ Every call must label each input's role:
 3. [Idle whole-character prototype](../../src/assets/pixel/character/poses/idle-front.png) plus the relevant accepted pose/expression/variant/action PNGs — identity and silhouette references, not edit targets or layer sources.
 4. [Runtime 16px icon contact sheet](../../src/assets/pixel/ui/runtime-16/previews/runtime-icons-contact-sheet.png) — runtime line weight and pixel-density reference for effects/drill icons. The accepted 32px contact sheet is detail reference only.
 5. `src/assets/pixel/materials/previews/*-3x3.png` — room repeat-frequency references.
-6. [Design tokens](./tokens.md) and [frontend tokens](../../src/app/design-system.css) — exact 15-color runtime palette and semantic role mapping.
+6. [Design tokens](./tokens.md) and [frontend tokens](../../src/app/design-system.css) — exact 15-color UI/environment vocabulary, eight character-only refined shades, and semantic role mapping.
 7. [Layer recipes](./layer-recipes.md) — mandatory 64×64 bounds, anchors, baseline, z-order, and compatibility contract.
-8. [Asset integration guide](./asset-integration.md) — current whole-character fallback behavior and the frontend coverage note that Phase A gates removing.
+8. [Asset integration guide](./asset-integration.md) — implemented modular idle rendering, retained whole-sprite activity/result presentations, and atomic silhouette fallback behavior.
+9. [Refined Style v2 record](./asset-prompts/appearance-refined-style-v2.md) — current ImageGen sources, chroma processing, deterministic extraction, expanded character palette, preview evidence, and visual verdict.
 
 The character identity lock is a clearly human, compact chibi baseball player with a large head, short torso, short limbs, peach skin, visible human ears, brown side-parted hair, humanoid hands/arms/legs, and navy shoes. Do not elongate the torso or legs, create a tall/slender body variant, or introduce a muzzle, paws, fur, body-mounted animal ears, mascot head, or blob silhouette. Animal themes are clothing only.
 
-## Phase A — first-launch appearance (asset gate passed; integration gate open)
+## Phase A — first-launch appearance (assets and runtime implemented; UI acceptance open)
 
 ### Manifest inventory and exact outputs
 
@@ -55,11 +56,12 @@ The character identity lock is a clearly human, compact chibi baseball player wi
 
 Supporting assets are deliberately distinct from the selectable layers:
 
-- Delivered body-color derivatives are resolved only through `bodyColorDerivativeLookup` in the manifest. Its exact six-entry map is sourced by `src/assets/pixel/pet/source/base/palette-contract.json`; runtime must not infer paths from IDs or filenames.
+- Delivered body-color derivatives are resolved only through `bodyColorDerivativeLookup` in the manifest. The base indexed roles remain documented by `src/assets/pixel/pet/source/base/palette-contract.json`, while refined-character-v2 output is deterministically built by `src/assets/pixel/pet/source/refined/extract-refined-layers.swift`. Runtime must use the exact six-entry manifest map and never infer paths from IDs or filenames.
+- Refined visual sources and runtime-layer provenance are recorded under `refinedStyleSources`. The 15-color UI/environment vocabulary is extended by eight character-only shades under `paletteVocabulary.characterAppearance`; these shades do not become general UI tokens.
 - Deprecated save-compatibility ID: `body.type-tall` is not in `appearanceSlots`. Its committed path is retained, but it has no accepted visual promise and is not a production output. Runtime must normalize it to `body.type-compact` before lookup and persist compact on the next safe save.
 - Delivered failure fallback: `pet.fallback-silhouette` → `src/assets/pixel/character/silhouettes/front-idle.png`. It is a whole character that does not preserve the selected appearance.
 - Delivered whole-character prototypes: `character.silhouettes`, `character.poses`, `character.expressions`, `character.variants`, and `character.actions` under `src/assets/pixel/character/**`. They remain reference-quality prototypes/fallback presentation frames; expressions and variants must not be cropped or relabelled as modular layers, and actions are not animation cycles.
-- Current normal unsupported-combination fallback: `src/assets/pixel/character/poses/idle-front.png`, with saved IDs exposed in semantic text and the coverage note visible.
+- Current modular loading/error/unsupported fallback: `pet.fallback-silhouette`, shown atomically with saved IDs retained in semantic text and a privacy-safe diagnostic ID.
 
 ### Dependency order and jobs
 
@@ -86,7 +88,7 @@ Shared contract for all 64×64 layers:
 - Keep the compact chibi silhouette invariant across both body presets and every layer. No layer may lengthen the torso, legs, arms, or total perceived body height. Do not use `body.type-tall` or its historical bytes as a generation reference.
 - Preserve layer purity. A feature layer contains no head/body; hair contains no face or cap; a jersey contains no skin, hair, cap, handheld, shadow, or background; accessories contain only their declared object.
 - Treat palette remapping as a deterministic build operation over indexed base pixels. Runtime loads one of the six manifest-mapped derivatives and never recolors the body. Generated RGB guesses must never enter the three palette files.
-- Keep the current `idle-front.png` whole-character fallback and coverage note active while any required selected layer is missing, rejected, or not wired into both first-launch preview and persisted Room rendering. A missing file must never produce a partially assembled player.
+- Keep the atomic silhouette visible while a current composition loads or when any required layer is invalid/missing. A missing file must never produce a partially assembled player; the old appearance coverage note is no longer part of runtime.
 - All three intentional no-render selections (`body.type-compact`, `costume.cap-none`, and `costume.handheld-none`) bypass lookup and render nothing for their slots; they must not trigger the fallback.
 
 ### Combination QA and visual sampling
@@ -112,12 +114,12 @@ The checked-in pairwise fixture covers all 216/216 required value pairs across 4
 
 Phase A static asset and QA gates passed with the following evidence:
 
-1. All 20 file-backed manifest assets exist at exact paths and passed their family validation; the six exact body-color derivatives also exist and are byte-derived from palette contract v1.
+1. All 20 file-backed manifest assets exist at exact paths and passed their family validation; the six exact refined body-color derivatives also exist and are deterministic outputs of the refined extractor, using the base indexed-role contract plus the character-only shade extension.
 2. All three intentional no-render selections remain `path: null`, `frames: 0`, and `format: none`; rejected tall art remains outside selectable and derivative lookups.
-3. Automated QA passed 1,728/1,728 compositions with 1,728 unique hashes, zero asset/dimension/alpha/palette/y-bound failures, and aggregate SHA-256 `e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64`.
-4. Pairwise evidence covers 216/216 required value pairs, and separate visual review accepted all 28 rows: 10 pairwise, eight compact geometry, six accessory, and four context fixtures.
+3. Refined-character-v2 automated QA passed 1,728/1,728 compositions with 1,728 unique hashes, zero asset/dimension/alpha/palette/y-bound failures, and aggregate SHA-256 `030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`.
+4. Pairwise evidence covers 216/216 required value pairs; option-distinction checks report zero identical pairs in every variable family; separate visual review accepted all 28 rows and returned visual-verdict PASS 92.
 
-Frontend rollout is still pending. Setup preview, review confirmation, persisted Room, and Costume must render the same manifest-resolved combination; persistence/reload, legacy-tall normalization, unknown-ID fail-closed behavior, and missing/corrupt-layer fallback must pass. The coverage note and whole-sprite fallback stay active until that integration/context gate passes.
+Frontend rollout is implemented. Setup preview, review confirmation, persisted idle Room, and Costume use the manifest-resolved composite; legacy tall normalizes to compact; unknown IDs fail closed; loading or corrupt layers show the silhouette; active/result states use existing 96×96 whole sprites. The old coverage note is removed. Phase A is not fully UI-accepted until the clipped first-launch customization scroll region is remediated and independently rechecked.
 
 ## Remaining phases — room, effects, and drill icons
 

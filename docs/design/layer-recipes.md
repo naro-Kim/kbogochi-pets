@@ -2,15 +2,17 @@
 
 ## Current delivery boundary
 
-This file defines the accepted front-idle composable appearance system. The 20 file-backed Phase A manifest assets, three intentional no-render selections, and six exact body-color derivatives passed static composition QA. The checked-in `src/assets/pixel/character/**` kit remains a separate collection of complete 64×64 character poses, expressions, and costume variants plus complete 96×96 action poses. Those whole-character PNGs are fallback/presentation sprites, not interchangeable modular layers; do not crop or relabel them.
+This file defines the accepted refined-character-v2 front-idle composable appearance system. The 20 file-backed Phase A manifest assets, three intentional no-render selections, and six exact body-color derivatives passed static composition QA and are wired into Setup, review, idle Room, and Costume. The checked-in `src/assets/pixel/character/**` kit remains a separate collection of complete 64×64 character poses, expressions, and costume variants plus complete 96×96 action poses. Those whole-character PNGs are activity/result presentations and historical prototypes, not interchangeable modular layers; do not crop or relabel them.
 
-The current frontend still renders a whole-character prototype through the mapping in `asset-integration.md`. Keep that fallback and the appearance coverage note until the modular renderer, Setup/Room/Costume context proof, persistence/reload, and failure paths pass. The composition contract below is normative for that integration and future pose-specific production assets.
+The frontend renders modular idle appearance atomically and uses the bounded silhouette while loading or on any invalid/missing layer. Active training, play, rest, and result states continue to use 96×96 whole-character sprites. The old appearance coverage note is removed; first-launch scrolling/clipping UI acceptance remains pending and does not change the layer contract below.
 
 ## Composition contract
 
 The canonical composite is `pet.composite.v1`, rendered in a **64 × 64** transparent local box with common baseline anchor `(32, 56)`. Room placement maps that baseline to logical canvas `(160, 152)`; setup preview uses the same box at an integer multiple only. Every file-backed selectable layer retains the 64 × 64 box, baseline, transparent margins, and named anchors so accepted compact combinations do not crop or drift.
 
 `bodyPresetId` and `colorId` jointly resolve one precomputed body derivative through the manifest's exact `bodyColorDerivativeLookup`. This replaces separate body-base and runtime-remap draw operations. `bodyTypeId` remains persisted for schema compatibility but has only `body.type-compact`, an intentional no-render default whose geometry is already baked into both presets.
+
+All visible refined character pixels use `pet-refined-v2`: the original 15 `clubhouse-v1` colors plus the eight character-only shades recorded in `asset-manifest.json`. Those extra skin, navy, cream, wood, and eye-highlight shades may not leak into general UI semantic tokens.
 
 The composition is drawn bottom-to-top:
 
@@ -47,7 +49,7 @@ No selectable sprite may contain opaque pixels below y=56 except a declared stat
 
 ## Safe combinations and replacements
 
-- Accepted compact body derivatives, faces, eyes, lips, hair, jerseys, caps, and handheld choices passed all 1,728 static combinations because their content is bounded to shared anchors. The separate whole-character prototype kit does not establish modular compatibility.
+- Accepted compact body derivatives, faces, eyes, lips, hair, jerseys, caps, and handheld choices passed all 1,728 static combinations, and option-distinction checks found zero identical pairs in every variable family. The separate whole-character prototype kit does not establish modular compatibility.
 - `hair.short-side-part` and `hair.curly-crop` are cap-safe. `hair.ponytail` remains cap-safe because the tail is drawn behind `costumeSlots.cap`; future high-volume hair must declare `capCompatible: false` and either offer a cap-safe alternate or hide the incompatible cap option with an explanation.
 - `costumeSlots.cap = costume.cap-none` and `costumeSlots.handheld = costume.handheld-none` are stable persisted IDs that intentionally render no sprite. Do not substitute a random fallback.
 - `bodyPresetId`, `bodyTypeId`, and `colorId` remain separate required persisted IDs. Compact is fixed and fileless; the other two IDs resolve one of six paths declared by `bodyColorDerivativeLookup`. A missing tuple or derivative fails the complete composite; do not silently substitute sunset or synthesize a path.
@@ -70,4 +72,5 @@ No selectable sprite may contain opaque pixels below y=56 except a declared stat
 - Resolve IDs only through `docs/design/asset-manifest.json`; never infer source files from an ID or create a second manifest. In particular, body rendering must use the exact `(bodyPresetId, colorId)` entry under `bodyColorDerivativeLookup`.
 - Layer placement should use absolute positioning in the 64 × 64 composition box, integer values, and the manifest `anchor`/native dimensions. A layer does not resize itself to fit a component.
 - Maintain DOM labels for selected appearance IDs and state even when an image is visible. Missing assets use the manifest fallback and a safe diagnostic ID.
-- Cache/preload the current composite’s assets before a commit result is presented when feasible; loading does not block semantics. Until ready, show the bounded placeholder in the same composition box.
+- Key all load events by the complete appearance selection; stale events are ignored. Keep the layer stack hidden until every current layer loads, and show the bounded silhouette in the same box while loading or after failure.
+- Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements this handoff for Setup, review, idle Room, and Costume. The remaining acceptance blocker is first-launch customization scrolling/clipping, not layer resolution or composition.

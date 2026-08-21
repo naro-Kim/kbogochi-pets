@@ -1,5 +1,11 @@
 # Appearance Base Assets — Prompt and Acceptance Record
 
+> Historical v1 provenance: refined-character-v2 has replaced the runtime body
+> and feature pixels. Current generation, extraction, palette, and visual
+> acceptance are recorded in
+> [Appearance Refined Style v2](./appearance-refined-style-v2.md). The compact
+> no-render and deprecated-tall decisions below remain authoritative.
+
 ## Scope
 
 This record covers the first-launch composable appearance base lane only. The

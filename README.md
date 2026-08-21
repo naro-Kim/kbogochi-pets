@@ -4,9 +4,9 @@ Local-first desktop-pet prototype for baseball fans. Create one player-pet, care
 
 ## Frontend prototype
 
-The frontend is React + TypeScript + Vite with TanStack Router and Zustand. It renders a fixed 320 × 288 logical-pixel room inside a whole-number scaled, letterboxed viewport. The interface uses the checked-in pixel asset kit for the whole-character pet presentation, action/status/ability icons, clubhouse decor, and repeatable room materials. Accessible names and visible text remain authoritative; sprites never replace interaction labels or state explanations.
+The frontend is React + TypeScript + Vite with TanStack Router and Zustand. It renders a fixed 320 × 288 logical-pixel room inside a whole-number scaled, letterboxed viewport. Setup, review, idle Room, and Costume use the manifest-backed 64×64 modular player renderer; active and result states use wider whole-character action sprites. The interface also uses checked-in action/status/ability icons, clubhouse decor, and repeatable room materials. Accessible names and visible text remain authoritative; sprites never replace interaction labels or state explanations.
 
-The current character images are complete, transparent prototype poses and variants rather than a fully composable appearance-layer system. The stable body/face/hair/costume layer IDs remain documented for future production assets and use a bounded whole-character fallback until those individual layers and animation cycles exist.
+The refined-character-v2 appearance set provides compact body/color derivatives plus composable face, eyes, lips, hair, jersey, cap, and handheld layers. Rendering fails atomically to a bounded silhouette for unknown IDs, loading, or required-image errors; it never shows partial layer mixtures. Static asset and exhaustive-combination QA pass, while full UI acceptance remains pending an independent recheck of the first-launch scrolling/clipping remediation.
 
 The currently visible durations, gains, and starting values are marked **Prototype values**. They are not final product balance; see `.omc/decisions/D-01-game-balance.md`.
 
@@ -39,9 +39,10 @@ See `docs/agents/README.md` for ownership and `docs/testing/acceptance-matrix.md
 
 ## Pixel assets and design handoff
 
-- Runtime assets: `src/assets/pixel/character/`, functional icons in `src/assets/pixel/ui/runtime-16/`, native 32 px decor in `src/assets/pixel/ui/decor/`, and `src/assets/pixel/materials/`
-- Canonical inventory and missing-layer status: `docs/design/asset-manifest.json`
+- Runtime assets: modular appearance in `src/assets/pixel/pet/`, whole-sprite actions in `src/assets/pixel/character/actions/`, functional icons in `src/assets/pixel/ui/runtime-16/`, native 32 px decor in `src/assets/pixel/ui/decor/`, and `src/assets/pixel/materials/`
+- Canonical inventory, refined source registry, and remaining placeholder status: `docs/design/asset-manifest.json`
 - Frontend integration rules: `docs/design/asset-integration.md`
+- Refined ImageGen prompts, extraction, palette, and visual verdict: `docs/design/asset-prompts/appearance-refined-style-v2.md`
 - Color, typography, focus, and interaction tokens: `docs/design/tokens.md`
 - Source-sheet prompts and extraction notes: `docs/design/asset-prompts/`
 
