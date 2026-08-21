@@ -4,7 +4,7 @@
 
 This is the ImageGen-ready production plan for every remaining placeholder in the canonical [asset manifest](./asset-manifest.json), plus the completion record for accepted Phase A appearance assets. The manifest is authoritative for IDs, paths, dimensions, frames, anchors, status, and body-color derivative lookup; this plan supplies ordering and acceptance gates.
 
-Appearance selection is part of the first-launch path (`Setup → appearance preview → confirm → Room`). Phase A refined static assets and modular integration are implemented: Setup, confirmation, idle Room, and Costume share the accepted manifest-backed composite, while active/result states retain whole-sprite presentations and errors remain atomic silhouettes. Full UI acceptance remains open pending an independent recheck of the first-launch scrolling/clipping remediation.
+Appearance selection is part of the first-launch path (`Setup → appearance preview → confirm → Room`). Phase A refined static assets and modular integration are accepted at source/browser level: Setup, confirmation, idle Room, and Costume share the manifest-backed composite, active/result states retain whole-sprite presentations, and errors remain atomic silhouettes.
 
 Manifest v2 retains **13** entries whose asset `status` is `placeholder`:
 
@@ -34,7 +34,7 @@ Every call must label each input's role:
 
 The character identity lock is a clearly human, compact chibi baseball player with a large head, short torso, short limbs, peach skin, visible human ears, brown side-parted hair, humanoid hands/arms/legs, and navy shoes. Do not elongate the torso or legs, create a tall/slender body variant, or introduce a muzzle, paws, fur, body-mounted animal ears, mascot head, or blob silhouette. Animal themes are clothing only.
 
-## Phase A — first-launch appearance (assets and runtime implemented; UI acceptance open)
+## Phase A — first-launch appearance (source/browser accepted)
 
 ### Manifest inventory and exact outputs
 
@@ -119,7 +119,9 @@ Phase A static asset and QA gates passed with the following evidence:
 3. Refined-character-v2 automated QA passed 1,728/1,728 compositions with 1,728 unique hashes, zero asset/dimension/alpha/palette/y-bound failures, and aggregate SHA-256 `030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`.
 4. Pairwise evidence covers 216/216 required value pairs; option-distinction checks report zero identical pairs in every variable family; separate visual review accepted all 28 rows and returned visual-verdict PASS 92.
 
-Frontend rollout is implemented. Setup preview, review confirmation, persisted idle Room, and Costume use the manifest-resolved composite; legacy tall normalizes to compact; unknown IDs fail closed; loading or corrupt layers show the silhouette; active/result states use existing 96×96 whole sprites. The old coverage note is removed. Phase A is not fully UI-accepted until the clipped first-launch customization scroll region is remediated and independently rechecked.
+Frontend rollout is accepted at source/browser level. Setup preview, review confirmation, persisted idle Room, and Costume use the manifest-resolved composite; legacy tall normalizes to compact; unknown IDs fail closed; loading or corrupt layers show the silhouette; active/result states use existing 96×96 whole sprites; and the old coverage note is removed. Exact 320×288 evidence records `scrollTop=87` at End, Costume controls at `y=182..248`, pinned actions at `y=260`, baseline `(160,152)`, and 31/31 tests. See [Appearance UI source/browser verification](../testing/appearance-ui-source-browser-verification.md).
+
+This acceptance does not claim packaged Windows/macOS behavior, a screen-reader workflow, or a real corrupt/unsupported image decode failure. Those remain explicitly unverified.
 
 ## Remaining phases — room, effects, and drill icons
 

@@ -4,7 +4,7 @@
 
 This record supersedes the visual treatment of the earlier Phase A body, feature, hair, and costume exports without changing their stable manifest IDs, 64×64 canvases, anchors, or compact-only selection model. The repaint uses four built-in ImageGen source families, local chroma-key removal, and one deterministic extractor. No CLI/API fallback, native-transparency model, or runtime generative step was used.
 
-The refined static asset verdict is **PASS, 92/100** and the accepted repaint is commit `33b14ae`. Exhaustive composition also passes 1,728/1,728 selections with 1,728 unique hashes and zero indistinguishable option pairs in every variable family. This is not full UI acceptance: the modular renderer is implemented, but the first-launch scrolling/clipping remediation still requires an independent UI recheck.
+The refined static asset verdict is **PASS, 92/100** and the accepted repaint is commit `33b14ae`. Exhaustive composition also passes 1,728/1,728 selections with 1,728 unique hashes and zero indistinguishable option pairs in every variable family. The integrated appearance workflow is accepted at source/browser level in [Appearance UI verification](../../testing/appearance-ui-source-browser-verification.md).
 
 ## Authoritative reference roles
 
@@ -141,7 +141,7 @@ The final visual-verdict record is:
   "layerEvidence": "src/assets/pixel/pet/previews/refined-all-layers-contact-sheet.png",
   "exhaustiveEvidence": "src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json",
   "scope": "static refined character assets and composites",
-  "uiAcceptance": "pending-independent-scroll-and-clipping-recheck"
+  "uiAcceptance": "accepted-source-browser-verified"
 }
 ```
 
@@ -149,6 +149,7 @@ The final visual-verdict record is:
 
 - The refined set covers front-idle modular appearance. Active training, play, rest, and result presentation still use accepted 96×96 whole-character sprites.
 - Decode failure, unknown ID, or any missing required modular layer uses the bounded silhouette atomically; partial layer mixtures are forbidden.
-- First-launch Setup, review, idle Room, and Costume use the modular renderer, and the old appearance coverage note is removed from runtime. Independent UI acceptance remains pending a recheck of the customization scrolling/clipping remediation.
+- First-launch Setup, review, idle Room, and Costume use the modular renderer, the old appearance coverage note is removed, and exact-native scrolling/pinned-action geometry is accepted at source/browser level.
+- Packaged Windows/macOS, screen-reader workflows, and real image-decode failures remain unverified.
 - The four source atlases are generation evidence, not runtime imports. Runtime consumes only extracted native-size layers and six explicitly mapped derivatives.
 - The tiny cap/jersey `K` may still receive manual single-pixel cleanup; that does not reopen the accepted silhouette, identity, or palette contract unless runtime pixels change.

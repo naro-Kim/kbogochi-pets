@@ -4,7 +4,7 @@
 
 This file defines the accepted refined-character-v2 front-idle composable appearance system. The 20 file-backed Phase A manifest assets, three intentional no-render selections, and six exact body-color derivatives passed static composition QA and are wired into Setup, review, idle Room, and Costume. The checked-in `src/assets/pixel/character/**` kit remains a separate collection of complete 64×64 character poses, expressions, and costume variants plus complete 96×96 action poses. Those whole-character PNGs are activity/result presentations and historical prototypes, not interchangeable modular layers; do not crop or relabel them.
 
-The frontend renders modular idle appearance atomically and uses the bounded silhouette while loading or on any invalid/missing layer. Active training, play, rest, and result states continue to use 96×96 whole-character sprites. The old appearance coverage note is removed; first-launch scrolling/clipping UI acceptance remains pending and does not change the layer contract below.
+The frontend renders modular idle appearance atomically and uses the bounded silhouette while loading or on any invalid/missing layer. Active training, play, rest, and result states continue to use 96×96 whole-character sprites. The old appearance coverage note is removed, and the integrated Setup/review/Room/Costume boundary is accepted at source/browser level.
 
 ## Composition contract
 
@@ -73,4 +73,4 @@ No selectable sprite may contain opaque pixels below y=56 except a declared stat
 - Layer placement should use absolute positioning in the 64 × 64 composition box, integer values, and the manifest `anchor`/native dimensions. A layer does not resize itself to fit a component.
 - Maintain DOM labels for selected appearance IDs and state even when an image is visible. Missing assets use the manifest fallback and a safe diagnostic ID.
 - Key all load events by the complete appearance selection; stale events are ignored. Keep the layer stack hidden until every current layer loads, and show the bounded silhouette in the same box while loading or after failure.
-- Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements this handoff for Setup, review, idle Room, and Costume. The remaining acceptance blocker is first-launch customization scrolling/clipping, not layer resolution or composition.
+- Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements this handoff for Setup, review, idle Room, and Costume; `b26bf0c586244800c4593a657af409b124510f4e` keeps all options reachable beside pinned actions at 320×288. Source/browser verification accepts the integration. Packaged platforms, screen-reader sessions, and real decoder failures remain separate unverified lanes.

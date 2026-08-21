@@ -250,9 +250,9 @@ Manual review of all four native sheets and the 4× context sheet found:
   smoothing or fractional scale.
 
 The separate refined-layer contact sheet and representative composite sheet
-received visual-verdict **PASS 92**. That verdict covers static character style,
-not first-launch screen layout; the scrolling/clipping remediation still needs
-an independent UI recheck.
+received visual-verdict **PASS 92**. Integrated screen layout is accepted
+separately at source/browser level in
+[Appearance UI verification](../../testing/appearance-ui-source-browser-verification.md).
 
 ## Coverage limits
 

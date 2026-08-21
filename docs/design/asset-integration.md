@@ -42,7 +42,9 @@ The base indexed roles remain documented by `src/assets/pixel/pet/source/base/pa
 
 Refined-character-v2 static QA passed 1,728/1,728 legal combinations, 216/216 pairwise values, 28 reviewed visual rows, and zero indistinguishable option pairs in all nine variable families. The aggregate composite SHA-256 is `030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`; evidence is in [Appearance Phase A QA](./asset-prompts/appearance-phase-a-qa.md) and [Refined Style v2](./asset-prompts/appearance-refined-style-v2.md).
 
-Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements the modular resolver, load-state isolation, legacy-tall normalization, Setup/review/Room/Costume rendering, and persistence handoff. This integration is implemented but not fully UI-accepted: the first-launch scrolling/clipping remediation still requires an independent recheck.
+Commit `aecbc0b1d18d19bbd691da381ffddd229c988b77` implements the modular resolver, load-state isolation, legacy-tall normalization, Setup/review/Room/Costume rendering, and persistence handoff. Commit `b26bf0c586244800c4593a657af409b124510f4e` keeps the options scrollable beside a pinned action row at native size. Independent [source/browser verification](../testing/appearance-ui-source-browser-verification.md) accepts this integrated boundary.
+
+At exactly 320×288, End reaches `scrollTop=87`; Costume controls occupy `y=182..248`, entirely above the pinned action row at `y=260`; and the Room player baseline remains `(160,152)`. The source/browser gate passes 31/31 automated tests, refined visual score 92, and aggregate `030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7`.
 
 ### UI and room
 
@@ -93,7 +95,7 @@ The app must remain operable without decorative images. Preloading may avoid vis
 
 - Expressions and costume variants are complete characters, not layer overlays.
 - Refined modular appearance currently covers front-idle presentation. Active and result states intentionally use the whole-character action sprites, so they do not redraw the selected appearance.
-- Modular integration is implemented and the old coverage note is removed. UI acceptance remains pending an independent recheck of the first-launch scrolling/clipping remediation.
+- Modular integration and the old coverage-note removal are accepted at source/browser level. Packaged Windows/macOS behavior, screen-reader workflows, and real image-decode failures remain explicitly unverified.
 - Action sprites are static key poses, not frame-by-frame animation cycles.
 - No separated room background/decor/furniture/foreground plates exist; the room is assembled from CSS geometry, accepted icons, and material tiles.
 - Dedicated 16×16 drill catalog icons and manifest-defined state-effect strips do not exist.

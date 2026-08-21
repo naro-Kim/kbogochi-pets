@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "owner": "UX & Pixel Designer",
-  "status": "phase-a-refined-v2-runtime-integrated-ui-pending",
+  "status": "phase-a-refined-v2-source-browser-accepted",
   "logicalCanvas": { "width": 320, "height": 288, "unit": "logical-px" },
   "roomStage": { "x": 4, "y": 36, "width": 312, "height": 158, "unit": "logical-px" },
   "sourceRoot": "src/assets/pixel",
@@ -45,10 +45,10 @@
       "20 file-backed composable Phase A appearance assets plus six deterministic body-color derivatives",
       "refined-character-v2 ImageGen repaint with deterministic extraction and visual-verdict PASS 92",
       "manifest-backed modular idle renderer in Setup, review, Room, and Costume",
+      "source/browser-verified 320x288 appearance scrolling, pinned actions, and Room baseline",
       "Phase A static asset QA: 1,728 exhaustive composites, 216/216 pairwise values, 28 visual review rows, and zero indistinguishable option pairs"
     ],
     "notDelivered": [
-      "first-launch customization scrolling/clipping remediation and independent UI acceptance",
       "multi-frame idle, activity, and completion animation cycles",
       "separated room background, decor, furniture, and foreground plates",
       "dedicated drill catalog icons"
@@ -221,10 +221,11 @@
   "phaseAAcceptance": {
     "assetQaStatus": "pass",
     "styleVersion": "refined-character-v2",
-    "runtimeIntegrationStatus": "implemented-ui-acceptance-pending",
+    "runtimeIntegrationStatus": "accepted-source-browser-verified",
     "evidenceCommits": ["a49566dfd0454ef239edb47631fe38efb0702b10", "f2b4a5db1f4a961f9a05b5d3129449da91cc9f08"],
     "refinedStyleCommit": "33b14ae07f3a52d628ccdafe442e8cfff5acc35b",
     "runtimeIntegrationCommit": "aecbc0b1d18d19bbd691da381ffddd229c988b77",
+    "scrollingFixCommit": "b26bf0c586244800c4593a657af409b124510f4e",
     "evidenceDocument": "docs/design/asset-prompts/appearance-phase-a-qa.md",
     "styleEvidenceDocument": "docs/design/asset-prompts/appearance-refined-style-v2.md",
     "machineSummary": "src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json",
@@ -235,7 +236,18 @@
     "aggregateCompositeSha256": "030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7",
     "optionDistinction": { "familiesChecked": 9, "zeroDifferencePairs": 0 },
     "visualVerdict": { "verdict": "PASS", "score": 92 },
-    "fallbackPolicy": "Modular idle appearance is active and the old coverage note is removed. Keep 96px whole-character activity/result sprites and the atomic silhouette error/loading fallback. Full UI acceptance remains pending first-launch scrolling/clipping remediation."
+    "sourceBrowserAcceptance": {
+      "status": "accepted-source-browser-verified",
+      "evidence": "docs/testing/appearance-ui-source-browser-verification.md",
+      "logicalCanvas": { "width": 320, "height": 288 },
+      "endScrollTop": 87,
+      "costumeControlY": { "min": 182, "max": 248 },
+      "pinnedActionTop": 260,
+      "roomBaseline": { "x": 160, "y": 152 },
+      "automatedTests": { "passed": 31, "total": 31 }
+    },
+    "fallbackPolicy": "Modular idle appearance is active and the old coverage note is removed. Keep 96px whole-character activity/result sprites and the atomic silhouette error/loading fallback.",
+    "unverified": ["packaged-windows", "packaged-macos", "screen-reader-workflow", "real-image-decode-failures"]
   },
   "appearanceSlots": {
     "bodyPresetId": ["body.preset-rookie", "body.preset-veteran"],
