@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { App } from "./App";
 import { useAppStore } from "./store";
 import type { NativeAdapter } from "../platform/adapter";
@@ -40,6 +40,27 @@ describe("first-session UI", () => {
     expect(screen.getByTestId("room-surface")).toHaveAttribute("data-material", "cream-paper");
     expect(screen.getByTestId("action-train").querySelector("img")).toHaveAttribute("src", expect.stringContaining("train"));
   });
+  it("uses the privacy-safe silhouette after a sprite load failure and resets for a new requested sprite", async () => {
+    render(<App />);
+    const preview = await screen.findByLabelText(/^Player preview:/);
+    const requestedImage = preview.querySelector("img");
+    expect(requestedImage).not.toBeNull();
+    fireEvent.error(requestedImage!);
+    expect(preview).toHaveAttribute("data-sprite", "pet.fallback-silhouette");
+    expect(preview).toHaveAttribute("data-asset-diagnostic", "pet.fallback-silhouette");
+    expect(requestedImage).toHaveAttribute("src", expect.stringContaining("silhouettes/front-idle.png"));
+    expect(requestedImage).toHaveAttribute("width", "64");
+    expect(requestedImage).toHaveAttribute("height", "64");
+    const diagnostic = screen.getByRole("status", { name: "Player art fallback: pet.fallback-silhouette" });
+    expect(diagnostic).toHaveTextContent("pet.fallback-silhouette");
+    expect(diagnostic).not.toHaveTextContent("/");
+
+    fireEvent.change(screen.getByLabelText("What is your player's name?"), { target: { value: "Kim" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jersey Away" }));
+    await waitFor(() => expect(preview).toHaveAttribute("data-sprite", "variant-away"));
+    expect(preview).not.toHaveAttribute("data-asset-diagnostic");
+  });
   it("keeps Costume and both ability tracks available while an activity is active", async () => {
     const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
     const base = { ...emptySnapshot(), revision: 1, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
@@ -51,7 +72,12 @@ describe("first-session UI", () => {
     expect(costume).toBeEnabled();
     expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Position · 5 stats" })).toBeEnabled();
-    expect(screen.getByText("An activity is already in progress.")).toBeVisible();
+    const blockReason = screen.getByText("An activity is already in progress.");
+    expect(blockReason).toBeVisible();
+    expect(blockReason).toHaveAttribute("id", "pet-action-block-reason");
+    expect(blockReason).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("button", { name: "Train" })).toHaveAttribute("aria-describedby", blockReason.id);
+    expect(costume).not.toHaveAttribute("aria-describedby");
     expect(document.querySelector('[data-sprite="action-bullpen-pitching"]')).toBeInTheDocument();
     expect(document.querySelector('[data-material="grass-rug"]')).toBeInTheDocument();
     expect(screen.getAllByRole("progressbar")).toHaveLength(3);
@@ -82,8 +108,13 @@ describe("first-session UI", () => {
     expect(roomSurface).toHaveAttribute("inert");
     expect(roomSurface).toHaveAttribute("aria-hidden", "true");
     for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) {
-      expect(screen.getByRole("button", { name, hidden: true })).toBeDisabled();
+      const action = screen.getByRole("button", { name, hidden: true });
+      expect(action).toBeDisabled();
+      expect(action).toHaveAttribute("aria-describedby", "pet-action-block-reason");
     }
+    const pendingReason = screen.getByText("Review this result before making changes.");
+    expect(pendingReason).toHaveAttribute("id", "pet-action-block-reason");
+    expect(pendingReason).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("button", { name: "Pitching · 5 stats", hidden: true })).toBeEnabled();
     const continueButton = screen.getByRole("button", { name: "Continue" });
     expect(continueButton).toBeEnabled();
@@ -95,7 +126,21 @@ describe("first-session UI", () => {
     expect(dialog).toBeInTheDocument();
     continueButton.focus();
     fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(screen.getByRole("button", { name: "Hide abilities" })).toHaveFocus();
+    expect(pendingReason).toHaveFocus();
+  });
+  it("exposes a focusable reason while action controls are busy", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const saved = { ...emptySnapshot(), revision: 1, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: saved }) } });
+    render(<App />);
+    const train = await screen.findByRole("button", { name: "Train" });
+    act(() => useAppStore.setState({ busy: true }));
+    const busyReason = screen.getByText("Saving your last change. Actions will unlock when it finishes.");
+    expect(busyReason).toHaveAttribute("id", "pet-action-block-reason");
+    expect(busyReason).toHaveAttribute("tabindex", "0");
+    expect(train).toBeDisabled();
+    expect(train).toHaveAttribute("aria-describedby", busyReason.id);
+    expect(screen.getByRole("button", { name: "Costume" })).toHaveAttribute("aria-describedby", busyReason.id);
   });
   it("contains modal focus, pins actions, closes with Escape, and restores trigger focus", async () => {
     const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");

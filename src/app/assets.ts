@@ -1,6 +1,7 @@
 import type { ActivityKind, Appearance } from "../domain/types";
 
 import idleFront from "../assets/pixel/character/poses/idle-front.png";
+import fallbackSilhouette from "../assets/pixel/character/silhouettes/front-idle.png";
 import battingContact from "../assets/pixel/character/actions/batting-contact.png";
 import fieldingGroundBall from "../assets/pixel/character/actions/fielding-ground-ball.png";
 import pitchingFollowThrough from "../assets/pixel/character/actions/pitching-follow-through.png";
@@ -47,6 +48,12 @@ export const ABILITY_ICONS = { pitching, position } as const;
 export const STATE_ICONS = { activeClock, recovery, resultReady, warning } as const;
 export const DECOR_ICONS = { baseball, bat, cap, duffel, glove, lineupClipboard, pennant, plant, trophy } as const;
 export const MATERIAL_ASSETS = { creamPaper, darkWood, grassRug, lockerMetal, woodFloor, woodWall } as const;
+export const CHARACTER_FALLBACK = {
+  src: fallbackSilhouette,
+  assetId: "pet.fallback-silhouette",
+  description: "fallback player silhouette",
+  frameSize: 64,
+} as const satisfies CharacterSpriteSelection;
 
 const TRAINING_SPRITES: Record<string, string> = {
   "bullpen-pitching": pitchingFollowThrough,

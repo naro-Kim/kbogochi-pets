@@ -9,6 +9,7 @@ import {
   ABILITY_ICONS,
   ACTION_ICONS,
   APPEARANCE_COVERAGE_NOTE,
+  CHARACTER_FALLBACK,
   DECOR_ICONS,
   MATERIAL_ASSETS,
   STATE_ICONS,
@@ -18,7 +19,8 @@ import "./styles.css";
 import "./layout.css";
 
 const label = (id: string) => id.replace(/^.*\./, "").split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
-const reason = (value: string | null) => ({ "completion-receipt-pending": "Review this result before making changes.", "activity-active": "An activity is already in progress.", "eligibility-health": "Health is too low for this activity.", "eligibility-energy": "Energy is too low for this activity.", "save-uncertain": "The save outcome is uncertain. Retry the same action when native storage is available." })[value ?? ""] ?? value;
+const reason = (value: string | null) => ({ "completion-receipt-pending": "Review this result before making changes.", "activity-active": "An activity is already in progress.", "action-busy": "Saving your last change. Actions will unlock when it finishes.", "eligibility-health": "Health is too low for this activity.", "eligibility-energy": "Energy is too low for this activity.", "save-uncertain": "The save outcome is uncertain. Retry the same action when native storage is available." })[value ?? ""] ?? value;
+const ACTION_BLOCK_REASON_ID = "pet-action-block-reason";
 
 function PixelViewport({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null); const [scale, setScale] = useState(1);
@@ -42,10 +44,16 @@ function PetPreview({
   result?: boolean;
   showCoverage?: boolean;
 }) {
-  const sprite = getCharacterSprite({ appearance, activityKind, definitionId, result });
+  const requestedSprite = getCharacterSprite({ appearance, activityKind, definitionId, result });
+  const [failedSprite, setFailedSprite] = useState<string | null>(null);
+  useEffect(() => setFailedSprite(null), [requestedSprite.src]);
+  const usingFallback = failedSprite === requestedSprite.src;
+  const sprite = usingFallback ? CHARACTER_FALLBACK : requestedSprite;
   const appearanceLabel = `${label(appearance.bodyPresetId)}, ${label(appearance.hairId)}, ${label(appearance.costumeSlots.jersey ?? "none")}`;
-  return <figure className={`pet-preview pet-preview--${sprite.frameSize}`} aria-label={`Player preview: ${appearanceLabel}; ${sprite.description}`} data-sprite={sprite.assetId}>
-    <img className="pet-sprite" src={sprite.src} alt="" aria-hidden="true" width={sprite.frameSize} height={sprite.frameSize} />
+  const semanticDescription = requestedSprite.description;
+  return <figure className={`pet-preview pet-preview--${sprite.frameSize}`} aria-label={`Player preview: ${appearanceLabel}; ${semanticDescription}${usingFallback ? `; art fallback ${CHARACTER_FALLBACK.assetId}` : ""}`} data-sprite={sprite.assetId} data-asset-diagnostic={usingFallback ? CHARACTER_FALLBACK.assetId : undefined}>
+    <img className="pet-sprite" src={sprite.src} alt="" aria-hidden="true" width={sprite.frameSize} height={sprite.frameSize} onError={() => { if (!usingFallback) setFailedSprite(requestedSprite.src); }} />
+    {usingFallback && <span className="visually-hidden" role="status" aria-label={`Player art fallback: ${CHARACTER_FALLBACK.assetId}`}>Player art fallback: {CHARACTER_FALLBACK.assetId}</span>}
     {showCoverage && <figcaption className="pet-coverage-note">{APPEARANCE_COVERAGE_NOTE}</figcaption>}
   </figure>;
 }
@@ -104,18 +112,19 @@ function CostumeModal({ onClose }: { onClose: () => void }) {
   return <Modal title="Costume" onClose={onClose} actions={actions}><p>Appearance only — no stat effect.</p><div className="costume-body"><PetPreview appearance={appearance} showCoverage /> <div>{options("jersey", ["costume.jersey-home", "costume.jersey-away"])}{options("cap", ["costume.cap-navy", "costume.cap-none"])}{options("handheld", ["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"])}</div></div>{snapshot!.game.activeActivity && <p className="hint">Current activity is preserved on save.</p>}{(pending || message) && <p className="error">{message ?? "Review this result before making changes."}</p>}</Modal>;
 }
 function ReceiptModal({ receipt, pet }: { receipt: CompletionReceipt; pet: Pet }) { const acknowledge = useAppStore((s) => s.acknowledge); const busy = useAppStore((s) => s.busy); const error = useAppStore((s) => s.error); const [localError, setLocalError] = useState<string | null>(null); const [showAbilities, setShowAbilities] = useState(false); const commit = async () => { const failure = await acknowledge(receipt.activityId); if (failure) setLocalError(reason(failure) ?? failure); };
-  const deltas = [...Object.entries(receipt.outcome.appliedAbilityDeltas), ...Object.entries(receipt.outcome.appliedConditionDeltas)]; const actions = <><PixelButton onClick={() => setShowAbilities((shown) => !shown)}>{showAbilities ? "Hide abilities" : "View abilities"}</PixelButton><PixelButton data-autofocus variant="primary" disabled={busy} onClick={commit}>{busy ? "Saving…" : "Continue"}</PixelButton></>; return <Modal title="Result ready" actions={actions}><div className="result-summary"><PetPreview appearance={pet.appearance} result /><div><StatusBadge tone="result"><AssetIcon src={STATE_ICONS.resultReady} className="status-icon" />Result ready</StatusBadge><h3>{label(receipt.definitionId)} complete</h3><p>Applied changes</p><ul className="result-list">{deltas.map(([key, value]) => <li key={key}>{label(key)} <b>{value! > 0 ? "+" : ""}{value}</b>{receipt.outcome.cappedKeys.includes(key as never) && <em>Capped</em>}</li>)}</ul></div></div><p className="hint">Your changes are paused until this is acknowledged.</p>{showAbilities && <AbilityDetails pet={pet} />}{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</Modal>; }
+  const deltas = [...Object.entries(receipt.outcome.appliedAbilityDeltas), ...Object.entries(receipt.outcome.appliedConditionDeltas)]; const actions = <><PixelButton onClick={() => setShowAbilities((shown) => !shown)}>{showAbilities ? "Hide abilities" : "View abilities"}</PixelButton><PixelButton data-autofocus variant="primary" disabled={busy} onClick={commit}>{busy ? "Saving…" : "Continue"}</PixelButton></>; return <Modal title="Result ready" actions={actions}><div className="result-summary"><PetPreview appearance={pet.appearance} result /><div><StatusBadge tone="result"><AssetIcon src={STATE_ICONS.resultReady} className="status-icon" />Result ready</StatusBadge><h3>{label(receipt.definitionId)} complete</h3><p>Applied changes</p><ul className="result-list">{deltas.map(([key, value]) => <li key={key}>{label(key)} <b>{value! > 0 ? "+" : ""}{value}</b>{receipt.outcome.cappedKeys.includes(key as never) && <em>Capped</em>}</li>)}</ul></div></div><p id={ACTION_BLOCK_REASON_ID} className="hint action-block-reason action-block-reason--result" tabIndex={0}>{reason("completion-receipt-pending")}</p>{showAbilities && <AbilityDetails pet={pet} />}{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</Modal>; }
 function Room() {
   const snapshot = useAppStore((s) => s.snapshot)!; const eat = useAppStore((s) => s.eat); const resolve = useAppStore((s) => s.resolve); const busy = useAppStore((s) => s.busy); const pendingTransition = useAppStore((s) => s.pendingTransition); const recoveredNotice = useAppStore((s) => s.recoveredNotice); const [modal, setModal] = useState<"train" | "costume" | "ability" | null>(null); const [, setTick] = useState(0); const [notice, setNotice] = useState<string | null>(null); const pet = snapshot.game.pet!; const pending = snapshot.game.completionReceipts.filter((receipt) => !receipt.acknowledgedAt).sort((a, b) => a.resolvedAt.localeCompare(b.resolvedAt) || a.activityId.localeCompare(b.activityId))[0]; const active = snapshot.game.activeActivity;
   useEffect(() => { const timer = window.setInterval(() => setTick((value) => value + 1), 500); return () => window.clearInterval(timer); }, []);
-  const ready = isReady(snapshot, new Date()); const mutationBlock = pending ? "completion-receipt-pending" : null; const activityBlock = active ? "activity-active" : null;
+  const ready = isReady(snapshot, new Date()); const mutationBlock = pending ? "completion-receipt-pending" : null; const activityBlock = active ? "activity-active" : null; const busyBlock = busy ? "action-busy" : null;
   const immediateEat = async () => { const failure = await eat(); setNotice(failure ? reason(failure) ?? failure : "Care updated"); };
   const beginCare = async (definition: ActivityDefinition) => { const failure = await useAppStore.getState().start(definition); setNotice(failure ? reason(failure) ?? failure : null); };
   const activeText = active ? `${label(active.definitionId)} · ${Math.ceil(remainingMs(snapshot, new Date()) / 1000)}s` : "Choose an activity.";
-  const standardReason = reason(mutationBlock ?? activityBlock) ?? undefined;
-  const costumeReason = reason(mutationBlock) ?? undefined;
+  const standardReason = reason(mutationBlock ?? activityBlock ?? busyBlock) ?? undefined;
+  const costumeReason = reason(mutationBlock ?? busyBlock) ?? undefined;
   const standardBlocked = Boolean(mutationBlock || activityBlock) || busy;
   const costumeBlocked = Boolean(mutationBlock) || busy;
+  const visibleBlockReason = standardReason ?? costumeReason;
   const statusText = notice ?? recoveredNotice ?? (pendingTransition ? "Save response pending. Retry the same action." : null);
   const roomMaterials = {
     "--wall-tile": `url(${MATERIAL_ASSETS.woodWall})`,
@@ -129,11 +138,11 @@ function Room() {
   return <section className="room screen">
     <div className="room-surface" data-testid="room-surface" data-material="cream-paper" style={roomMaterials} inert={Boolean(modal || pending)} aria-hidden={modal || pending ? true : undefined}>
       <nav className="action-rail" aria-label="Pet actions">
-        <PixelButton data-testid="action-train" disabled={standardBlocked} title={standardReason} onClick={() => setModal("train")}><AssetIcon src={ACTION_ICONS.train} /> <span>Train</span></PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={immediateEat}><AssetIcon src={ACTION_ICONS.eat} /> <span>Eat</span></PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.play)}><AssetIcon src={ACTION_ICONS.play} /> <span>Play</span></PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.rest)}><AssetIcon src={ACTION_ICONS.rest} /> <span>Rest</span></PixelButton>
-        <PixelButton disabled={costumeBlocked} title={costumeReason} onClick={() => setModal("costume")}><AssetIcon src={ACTION_ICONS.costume} /> <span>Costume</span></PixelButton>
+        <PixelButton data-testid="action-train" disabled={standardBlocked} aria-describedby={standardBlocked ? ACTION_BLOCK_REASON_ID : undefined} title={standardReason} onClick={() => setModal("train")}><AssetIcon src={ACTION_ICONS.train} /> <span>Train</span></PixelButton>
+        <PixelButton disabled={standardBlocked} aria-describedby={standardBlocked ? ACTION_BLOCK_REASON_ID : undefined} title={standardReason} onClick={immediateEat}><AssetIcon src={ACTION_ICONS.eat} /> <span>Eat</span></PixelButton>
+        <PixelButton disabled={standardBlocked} aria-describedby={standardBlocked ? ACTION_BLOCK_REASON_ID : undefined} title={standardReason} onClick={() => beginCare(CARE.play)}><AssetIcon src={ACTION_ICONS.play} /> <span>Play</span></PixelButton>
+        <PixelButton disabled={standardBlocked} aria-describedby={standardBlocked ? ACTION_BLOCK_REASON_ID : undefined} title={standardReason} onClick={() => beginCare(CARE.rest)}><AssetIcon src={ACTION_ICONS.rest} /> <span>Rest</span></PixelButton>
+        <PixelButton disabled={costumeBlocked} aria-describedby={costumeBlocked ? ACTION_BLOCK_REASON_ID : undefined} title={costumeReason} onClick={() => setModal("costume")}><AssetIcon src={ACTION_ICONS.costume} /> <span>Costume</span></PixelButton>
       </nav>
       <div className="clubhouse" data-material="wood-wall wood-floor">
         <div className="window" aria-hidden="true"><span /></div>
@@ -146,7 +155,7 @@ function Room() {
         <div className="bat-rack" aria-hidden="true"><AssetIcon src={DECOR_ICONS.bat} /><AssetIcon src={DECOR_ICONS.bat} /><AssetIcon src={DECOR_ICONS.bat} /></div>
         <div className="shelf" data-material="dark-wood" aria-hidden="true"><AssetIcon src={DECOR_ICONS.trophy} /><AssetIcon src={DECOR_ICONS.plant} /><AssetIcon src={DECOR_ICONS.baseball} /><AssetIcon src={DECOR_ICONS.glove} /></div>
         <span className="player-name">{pet.name}</span>
-        {activityBlock && <span className="activity-lock-note" role="status" aria-live="polite">{reason(activityBlock)}</span>}
+        {!pending && visibleBlockReason && <span id={ACTION_BLOCK_REASON_ID} className="activity-lock-note action-block-reason" role="status" aria-live="polite" tabIndex={0}>{visibleBlockReason}</span>}
         <PetPreview appearance={pet.appearance} activityKind={active?.kind ?? null} definitionId={active?.definitionId ?? null} />
       </div>
       <div className="activity-strip">

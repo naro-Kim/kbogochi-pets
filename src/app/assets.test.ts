@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARE, DEFAULT_APPEARANCE, DRILLS } from "../domain/catalog";
-import { ACTION_ICONS, MATERIAL_ASSETS, getAppearanceSprite, getCharacterSprite } from "./assets";
+import { ACTION_ICONS, CHARACTER_FALLBACK, MATERIAL_ASSETS, getAppearanceSprite, getCharacterSprite } from "./assets";
 
 describe("pixel asset mapping", () => {
   it("selects whole-uniform variants deterministically without pretending to compose missing layers", () => {
@@ -35,6 +35,16 @@ describe("pixel asset mapping", () => {
     expect(getCharacterSprite({ appearance: DEFAULT_APPEARANCE, activityKind: CARE.rest.kind }).assetId).toBe("action-sleeping");
     expect(getCharacterSprite({ appearance: DEFAULT_APPEARANCE, result: true }).assetId).toBe("action-victory");
     expect(getCharacterSprite({ appearance: DEFAULT_APPEARANCE, activityKind: "training", definitionId: "future-drill" }).assetId).toBe("action-training-fallback");
+  });
+
+  it("publishes only the canonical bounded silhouette diagnostic for load failures", () => {
+    expect(CHARACTER_FALLBACK).toMatchObject({
+      assetId: "pet.fallback-silhouette",
+      description: "fallback player silhouette",
+      frameSize: 64,
+    });
+    expect(CHARACTER_FALLBACK.assetId).not.toContain("/");
+    expect(CHARACTER_FALLBACK.assetId).not.toContain("\\");
   });
 
   it("publishes every required action icon and room material", () => {

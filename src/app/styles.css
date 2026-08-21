@@ -402,6 +402,18 @@ legend {
   line-height: var(--line-height-ui);
 }
 
+.action-block-reason:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.action-block-reason--result {
+  padding: 3px 4px;
+  border: var(--outline-pixel);
+  margin-top: 4px;
+  background: var(--color-cream);
+}
+
 .clubhouse .pet-preview {
   position: absolute;
   top: 50px;
