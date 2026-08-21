@@ -1,0 +1,20 @@
+# Team PRD Handoff
+- **Phase:** `team-prd` → fixture classification and final independent G1 recheck.
+- **Status:** P1.1–P1.7b PUBLISHED; P1.8 awaits only canonical fixture/QA recheck; no Stage 2 scaffold before PASS.
+- **Owner:** Product Analyst reporting to Head Manager.
+- **Sources/outputs:** reconciles the interview, plan, architecture, and roles in `docs/product/PRD.md` v1.0-draft and `game-system-spec.md` v0.1-symbolic.
+- **Approved:** one local pet, 320×288 logical UI, three conditions, two five-stat tracks, four data-driven drills, offline elapsed-time resolution, and hybrid care topology.
+- **Fixed:** TypeScript owns all game rules; Rust owns controlled persistence, recovery, CAS/idempotency, and platform behavior.
+- **Fixed:** completion effects commit exactly once; result presentation persists until separately acknowledged.
+- **Privacy:** analytics creates/stores/transmits nothing before consent; no network transport until D-05 approval.
+- **Delivered/deferred:** D-01 symbolic fixture-backed proposal is published; Product Owner numeric approval is required before visible G4/G5 balance, not G1/G2.
+- **Approved:** D-02 topology and D-03/D-04 colorful 320×288 visual/window baseline; numeric care values remain within D-01.
+- **Pending later gates:** D-05 analytics policy and D-06/D-07 release identity/platform inputs.
+- **Approved defaults:** D-08 exact name/schema bounds; D-09 single-instance writer; D-10 all-mutation pending gate plus 20-receipt/64-ledger retention.
+- **Receipt/retry:** authoritative receipts require `definitionId`, requested/effective deltas, and capped keys; pending blocks all five mutations; `alreadyCommitted` lasts only through the retained 64-entry horizon, then `retryHorizonExceeded` reloads without mutation.
+- **Canonical paths:** `tests/e2e/**`, `docs/design/asset-manifest.json`, and `docs/contracts/**`; alternate roots are non-authoritative.
+- **Acceptance:** PRD AC-01..AC-23 and game-system GS-AC-01..GS-AC-16 define observable evidence.
+- **Risks:** arbitrary balance fixtures, silent save reset, duplicate rewards, pre-consent telemetry, or post-horizon replay remain automatic stops.
+- **Published:** QA matrix, design system/manifest, frontend semantic acceptance, canonical save/IPC/native contract, and window constraints.
+- **Next owners:** Rust supplies the deterministic D-08/D-10 boundary corpus; QA classifies/reviews it; independent critic reruns G1.
+- **Required return:** contract version, changed paths, commands/results, evidence path, risks/gaps, requested action, and next owner.

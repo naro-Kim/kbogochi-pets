@@ -1,0 +1,18 @@
+# Team Plan G1 Handoff
+- **Phase:** `team-prd` → fixture classification and final independent G1 recheck.
+- **Status:** P1.1–P1.7b PUBLISHED; P1.8 awaits only canonical fixture/QA recheck.
+- **Owner:** Head Manager (`gpt-5.6-sol`, `xhigh`).
+- **Source:** `.omc/reviews/team-prd-critique.md` plus all referenced PRD, game-system, architecture, interview, plan, and handoff documents.
+- **Plan:** `.omc/plans/first-prototype-plan.md` v1.2.
+- **User-approved:** D-02 hybrid care from Round 9; D-03 colorful pixel room and D-04 fixed 320×288 canvas/minimum width 320 from Rounds 12–14.
+- **Technical defaults:** D-08 contract bounds, D-09 single writer, and D-10 receipt/ledger retention are Head Manager-approved and user-changeable.
+- **D-01 status:** symbolic fixture-backed proposal DELIVERED; Product Owner approval deferred to visible G4/G5 balance and not required for G1/G2.
+- **Canonical paths:** Rust owns `docs/contracts/**`; Designer owns `docs/design/asset-manifest.json`; QA owns `tests/e2e/**`.
+- **Receipt authority:** game-system shape wins: `definitionId` plus requested/effective/capped `AppliedOutcome`; G1 requires a shared capped-result fixture.
+- **Acceptance additions:** care effects, first-save draft retention, stale revision, lost response, bounds, two-process launch, receipt/ledger eviction, and fixed discoverability/scale checks.
+- **Published outputs:** QA matrix, UX/wireframes/tokens/manifest/scale matrix, frontend semantic mapping/acceptance, canonical save/IPC/native contracts, and native window rules.
+- **Files changed this closeout:** D-01 proposal, plan v1.2, and team-plan/team-prd handoff status only.
+- **P1.8 remaining:** generate/classify the complete D-08/D-10 boundary corpus, update QA review, then obtain final independent G1 PASS.
+- **Later blockers:** D-05 analytics transport and D-06/D-07 release identity/platform inputs remain gated.
+- **Next owners:** Rust supplies the deterministic canonical boundary corpus; QA classifies/reviews it; independent critic reruns G1.
+- **Stop rule:** do not start Stage 2 or product implementation until the independent G1 recheck is PASS.
