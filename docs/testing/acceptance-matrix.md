@@ -7,8 +7,10 @@
 - **Owner:** QA & Release Verifier
 - **Scope:** Test design and evidence slots for the first prototype
 - **Sources:** `docs/product/PRD.md`, `docs/product/game-system-spec.md`, `docs/architecture/technical-architecture.md`, D-02/D-03/D-04/D-08/D-09/D-10, `.omc/plans/first-prototype-plan.md`, and `.omc/reviews/team-prd-critique.md`
-- **Current execution state:** All rows are `NOT RUN`; no implementation or release candidate exists
+- **Current execution state:** Historical Stage 1 planning baseline. Rows were not retroactively rewritten after implementation; later source results are recorded in `prototype-retest-2.md`. No packaged release candidate has been approved.
 - **Gate statement:** This document completes the P1.1 matrix-authoring output only. It does not approve G1.
+
+> **Asset evidence update:** The repository now contains transparent whole-character prototype sprites, transparent UI icons, and opaque repeatable material tiles. Their existence, file paths, PNG dimensions, and alpha/opaque format can be checked locally. Fully composable appearance layers, multi-frame animation cycles, and separated room plates are still missing. Runtime visual behavior and all packaged Windows/macOS visual claims remain `NOT RUN` until recorded against an exact build.
 
 ## Authority and conflict notes
 

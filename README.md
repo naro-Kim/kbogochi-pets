@@ -4,7 +4,9 @@ Local-first desktop-pet prototype for baseball fans. Create one player-pet, care
 
 ## Frontend prototype
 
-The frontend is React + TypeScript + Vite with TanStack Router and Zustand. It renders a fixed 320 × 288 logical-pixel room inside a whole-number scaled, letterboxed viewport. Asset files are deliberately not included yet: the UI renders a labelled placeholder composite using the design contract's bounds.
+The frontend is React + TypeScript + Vite with TanStack Router and Zustand. It renders a fixed 320 × 288 logical-pixel room inside a whole-number scaled, letterboxed viewport. The interface uses the checked-in pixel asset kit for the whole-character pet presentation, action/status/ability icons, clubhouse decor, and repeatable room materials. Accessible names and visible text remain authoritative; sprites never replace interaction labels or state explanations.
+
+The current character images are complete, transparent prototype poses and variants rather than a fully composable appearance-layer system. The stable body/face/hair/costume layer IDs remain documented for future production assets and use a bounded whole-character fallback until those individual layers and animation cycles exist.
 
 The currently visible durations, gains, and starting values are marked **Prototype values**. They are not final product balance; see `.omc/decisions/D-01-game-balance.md`.
 
@@ -34,3 +36,13 @@ pnpm build
 - Domain: injected-clock elapsed-time completion, clamp-once outcomes, pending receipt gate, acknowledgement, and browser persistence fallback.
 
 See `docs/agents/README.md` for ownership and `docs/testing/acceptance-matrix.md` for the independent verification plan.
+
+## Pixel assets and design handoff
+
+- Runtime assets: `src/assets/pixel/character/`, `src/assets/pixel/ui/`, and `src/assets/pixel/materials/`
+- Canonical inventory and missing-layer status: `docs/design/asset-manifest.json`
+- Frontend integration rules: `docs/design/asset-integration.md`
+- Color, typography, focus, and interaction tokens: `docs/design/tokens.md`
+- Source-sheet prompts and extraction notes: `docs/design/asset-prompts/`
+
+Source sheets and contact sheets are review artifacts. Runtime code should import the extracted native-size PNGs, preserve integer dimensions, and apply nearest-neighbor rendering.

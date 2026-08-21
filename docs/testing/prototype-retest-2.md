@@ -8,6 +8,8 @@
 - **Source-prototype verdict:** **PASS**
 - **Release-readiness verdict:** **NO-GO**
 
+> **Historical evidence notice (asset delivery superseded):** This report records the exact state of commit `8004922` and is intentionally not rewritten as though later work existed. Commits `cea3e19` and `906f53e` subsequently added UI/material assets and whole-character prototype sprites. The report's statements that real pixel assets were absent are therefore no longer current repository-inventory claims. They remain valid observations for the tested build. Sprite-backed UI behavior and packaged-platform visual evidence still require a new-build verification record.
+
 The three residual source defects from retest 1 are resolved. Retryable native commit I/O retains and retries the identical pending intent, expired Eat and Costume requests enter a mutation-blocking uncertain-recovery state without automatic replay, and native reset refuses a newer-schema save before any persistence mutation while corrupt reset still quarantines. The complete local command matrix passes.
 
 This source PASS is deliberately narrower than release approval. Windows evidence, signing/notarization, a real two-process harness, a complete packaged-UI workflow, analytics consent, real pixel assets, and broader end-to-end coverage remain open release gaps.
@@ -131,3 +133,5 @@ The three fix-loop-2 residuals are independently resolved at `800492263fe28c5f6d
 ### Release readiness: NO-GO
 
 Do not represent this candidate as release-ready. Windows actual-platform evidence, signed/notarized distribution, the two-process harness, full packaged-app workflow evidence, analytics consent, real pixel assets, and broader E2E remain required before a release GO can be considered.
+
+The “real pixel assets” statements in this historical verdict are retained for the tested commit. See the notice at the top of this report for the later asset-delivery boundary.

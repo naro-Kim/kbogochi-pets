@@ -1,5 +1,11 @@
 # Kbogochi Pets — Pet Layer Recipes
 
+## Current delivery boundary
+
+This file defines the target composable appearance system. The checked-in `src/assets/pixel/character/**` kit currently supplies complete 64×64 character poses, expressions, and costume variants plus complete 96×96 action poses. Those PNGs are suitable for a sprite-backed prototype, but they are **not** interchangeable body, face, eyes, lips, hair, jersey, cap, or handheld overlays. Do not crop or relabel them as modular layers.
+
+Until the per-layer exports and animation cycles are delivered, render a whole-character prototype chosen through the mapping in `asset-integration.md`, retain the selected appearance IDs in semantic text/state, and use `character/poses/idle-front.png` as the bounded fallback. The composition contract below remains normative for future modular production assets.
+
 ## Composition contract
 
 The canonical composite is `pet.composite.v1`, rendered in a **64 × 64** transparent local box with common baseline anchor `(32, 56)`. Room placement maps that baseline to logical canvas `(160, 152)`; setup preview uses the same box at an integer multiple only. Every selectable part listed here must retain the 64 × 64 box, baseline, transparent margins, and named anchors, so it may combine with every other permitted part without crop or drift.
@@ -39,7 +45,7 @@ No selectable sprite may contain opaque pixels below y=56 except a declared stat
 
 ## Safe combinations and replacements
 
-- All current body presets/types, colors, faces, eyes, lips, jerseys, and handheld choices combine safely because their content is bounded to the shared anchors.
+- Once delivered, body presets/types, colors, faces, eyes, lips, jerseys, and handheld choices must combine safely because their content is bounded to the shared anchors. The current whole-character prototype kit does not establish this compatibility.
 - `hair.short-side-part` and `hair.curly-crop` are cap-safe. `hair.ponytail` remains cap-safe because the tail is drawn behind `costumeSlots.cap`; future tall hair must declare `capCompatible: false` and either offer a cap-safe alternate or hide the incompatible cap option with an explanation.
 - `costumeSlots.cap = costume.cap-none` and `costumeSlots.handheld = costume.handheld-none` are stable persisted IDs that intentionally render no sprite. Do not substitute a random fallback.
 - `bodyPresetId`, `bodyTypeId`, and `colorId` are separate required IDs, but color is a deterministic palette remap, not a second body sprite. Missing/unavailable color uses `color.sunset` as a visible documented fallback and reports the missing ID.

@@ -1,7 +1,7 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "owner": "UX & Pixel Designer",
-  "status": "stage-1-contract",
+  "status": "stage-2-prototype-assets",
   "logicalCanvas": { "width": 320, "height": 288, "unit": "logical-px" },
   "sourceRoot": "src/assets/pixel",
   "fallbackAssetId": "pet.fallback-silhouette",
@@ -9,9 +9,90 @@
     "format": "png",
     "sampling": "nearest-neighbor",
     "integerPlacement": true,
-    "allDeclaredAssetsArePlaceholders": true,
+    "allDeclaredAssetsArePlaceholders": false,
     "missingAssetBehavior": "render fallbackAssetId at declared bounds and expose a privacy-safe missing asset ID"
   },
+  "deliverySummary": {
+    "delivered": [
+      "whole-character prototype silhouettes, poses, expressions, costume variants, and action poses",
+      "transparent UI action, condition, ability, state, and clubhouse-decor icons",
+      "opaque repeatable clubhouse material tiles"
+    ],
+    "notDelivered": [
+      "separately composable body, body-type, color-remap, face, eyes, lips, hair, jersey, cap, and handheld layers",
+      "multi-frame idle, activity, and completion animation cycles",
+      "separated room background, decor, furniture, and foreground plates",
+      "dedicated drill catalog icons"
+    ],
+    "wholeCharacterFallback": "src/assets/pixel/character/poses/idle-front.png"
+  },
+  "prototypeCollections": [
+    {
+      "id": "character.silhouettes",
+      "root": "src/assets/pixel/character/silhouettes",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 64, "height": 64 },
+      "background": "transparent",
+      "members": ["front-idle.png", "left-profile.png", "right-profile.png", "rear.png", "batting.png", "pitching.png"]
+    },
+    {
+      "id": "character.poses",
+      "root": "src/assets/pixel/character/poses",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 64, "height": 64 },
+      "background": "transparent",
+      "members": ["idle-front.png", "walk-left.png", "rear-stand.png", "batting-stance.png", "pitching-windup.png", "fielding-crouch.png"]
+    },
+    {
+      "id": "character.expressions",
+      "root": "src/assets/pixel/character/expressions",
+      "status": "delivered-whole-character-prototype",
+      "nativeSize": { "width": 64, "height": 64 },
+      "background": "transparent",
+      "members": ["cheerful.png", "calm.png", "excited.png", "focused.png", "surprised.png", "tired.png", "sad.png", "content.png"],
+      "limitation": "Each PNG is a complete character, not a face-only layer."
+    },
+    {
+      "id": "character.variants",
+      "root": "src/assets/pixel/character/variants",
+      "status": "delivered-whole-character-prototype",
+      "nativeSize": { "width": 64, "height": 64 },
+      "background": "transparent",
+      "members": ["home.png", "away.png", "alternate.png", "training-teal.png", "practice-orange.png", "bear.png", "lion.png", "dinosaur.png"],
+      "limitation": "Each PNG is a complete character, not a jersey/cap/accessory layer."
+    },
+    {
+      "id": "character.actions",
+      "root": "src/assets/pixel/character/actions",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 96, "height": 96 },
+      "background": "transparent",
+      "members": ["batting-contact.png", "pitching-follow-through.png", "fielding-ground-ball.png", "sprinting.png", "victory.png", "sleeping.png"],
+      "limitation": "Single presentation frames, not animation cycles."
+    },
+    {
+      "id": "ui.icons",
+      "root": "src/assets/pixel/ui",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 32, "height": 32 },
+      "background": "transparent",
+      "members": [
+        "actions/train.png", "actions/eat.png", "actions/play.png", "actions/rest.png", "actions/costume.png",
+        "status/health.png", "status/mood.png", "status/energy.png",
+        "ability/pitching.png", "ability/position.png",
+        "state/active-clock.png", "state/result-ready.png", "state/recovery.png", "state/retry.png", "state/warning.png",
+        "decor/baseball.png", "decor/bat.png", "decor/glove.png", "decor/cap.png", "decor/duffel.png", "decor/pennant.png", "decor/trophy.png", "decor/plant.png", "decor/lineup-clipboard.png", "decor/settings.png"
+      ]
+    },
+    {
+      "id": "room.materials",
+      "root": "src/assets/pixel/materials",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 32, "height": 32 },
+      "background": "opaque",
+      "members": ["wood-wall.png", "wood-floor.png", "locker-metal.png", "grass-rug.png", "cream-paper.png", "dark-wood.png"]
+    }
+  ],
   "composition": {
     "id": "pet.composite.v1",
     "nativeSize": { "width": 64, "height": 64 },
@@ -114,7 +195,7 @@
     },
     {
       "id": "pet.fallback-silhouette",
-      "path": "src/assets/pixel/pet/fallback-silhouette.png",
+      "path": "src/assets/pixel/character/silhouettes/front-idle.png",
       "kind": "pet-fallback",
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 56, "name": "baseline" },
@@ -122,8 +203,9 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted",
+      "limitation": "Whole-character silhouette fallback; it does not preserve selected appearance layers."
     },
     {
       "id": "body.preset-rookie",

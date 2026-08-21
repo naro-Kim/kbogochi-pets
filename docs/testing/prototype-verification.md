@@ -1,5 +1,7 @@
 # Kbogochi Pets — Independent Prototype Verification
 
+> **Historical evidence notice (asset delivery superseded):** This report describes an older immutable build. Later commits added `src/assets/pixel/**`; consequently QA-010's “no files exist” observation is not a current inventory statement. The original finding remains below as evidence for that build. A new verification must still prove actual runtime consumption, integer rendering, accessibility, and packaged-platform visuals.
+
 ## Verdict
 
 **NO-GO** for the first prototype at commit `b78c7db2b60c57cf10295f2a9aab85e711917702`.
@@ -193,6 +195,8 @@ The lead reported a 320 × 288 browser smoke covering setup/customization/room, 
 - **Owner:** Frontend & Gameplay Engineer with UX & Pixel Designer.
 - **Actual:** no `src/assets/pixel/**` files exist; the pet/room use Unicode/CSS placeholders rather than manifest-resolved image assets. At 639 × 575 the canvas origin is half-pixel. Crisp real-asset scaling is therefore unproven.
 - **Retest:** Not run; open.
+
+**Later repository update:** UI/material and whole-character prototype PNGs now exist. This closes only the file-absence portion of the historical finding; it does not retroactively prove the reviewed build consumed them, and it does not supply packaged-platform screenshot evidence.
 
 ### QA-011 — S3 Tooling — lint fails after native artifacts are generated
 

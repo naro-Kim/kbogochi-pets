@@ -55,9 +55,11 @@ Use the named tokens, not one-off colors. Palette names describe role, not a gam
 ## Pixel art and animation rules
 
 - Source PNG assets are indexed/RGBA with transparent backgrounds, designed on the declared native dimensions in the manifest. Never scale an individual sprite fractionally.
+- Current extracted character and UI prototype PNGs are RGBA; material tiles are opaque RGB. Source sheets/contact sheets/previews are review artifacts and must not be imported by runtime UI.
 - `image-rendering: pixelated` is required, with browser fallback validated by QA. CSS blur, gradients, opacity-only affordances, anti-aliased vector icons, and subpixel translations are prohibited inside the logical canvas.
 - Pet and room use 1 px dark outlines, one midtone, one shadow, and one highlight per local material. Reserve `paper`/`sky` highlights for readability; do not add a second unrelated palette per costume.
 - Decorative loops: idle pet 2 frames at 500 ms/frame; active cue 2 frames at 400 ms/frame; one-shot completion sparkle 3 frames at 120 ms/frame. Do not loop a completion celebration indefinitely.
+- The current character action/pose files are single presentation frames. Until real cycles exist, use static state changes (or integer CSS translation that respects reduced motion) rather than inventing frames from source-sheet crops at runtime.
 - Reduced motion uses the first/static frame. Animation never communicates timer completion, availability, validation, or an unacknowledged receipt by itself.
 
 ## Layer and z-index bands
