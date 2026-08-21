@@ -3,10 +3,11 @@
 ## Scope
 
 This record covers the first-launch composable appearance base lane only. The
-runtime exports implement the manifest IDs for the pet shadow, two body presets,
-two additive body-type cues, three palette remaps, two face-mark layers, two eye
-layers, and two mouth layers. Hair and costume layers are separate production
-lanes and are intentionally absent from the base-only review composites.
+accepted runtime exports are the pet shadow, two compact-geometry body presets,
+three executable palette remaps with six precomputed body derivatives, two
+face-mark layers, two eye layers, and two mouth layers. Hair and costume layers
+remain separate production lanes, but read-only jersey/cap assets are included
+in palette proof previews.
 
 All raster proposals were generated with the built-in ImageGen tool. The CLI/API
 fallback and native-transparency model were not used. The three palette strips
@@ -60,7 +61,7 @@ subpixel detail.
 - Runtime exports: `pet/body/preset-rookie.png`,
   `pet/body/preset-veteran.png`
 
-### J07 — Body-type overlay proposals
+### J07 — Body-type proposal disposition
 
 > Produce exactly two sparse additive body-type overlays in a strict two-column
 > grid: compact at left and tall at right. Draw only minimal body contour/accent
@@ -71,15 +72,18 @@ subpixel detail.
 - Key-removed source: `pet/source/base/body-types-transparent-v1.png`
 - Fixed-grid nearest-neighbor evidence:
   `pet/source/base/body-types-fixed-grid-extraction-v1.png`
-- Runtime exports: `pet/body/type-compact.png`, `pet/body/type-tall.png`
+- Historical exports retained but not accepted by this remediation:
+  `pet/body/type-compact.png`, `pet/body/type-tall.png`
 
-The generated proposal was too heavy when composited directly. A transparent
-overlay cannot erase or move a base silhouette without creating gaps, so the
-accepted runtime form normalizes the proposal to sparse additive cues. Compact
-uses 16 waist/hip/stance pixels within `(25,41)–(38,54)`; tall uses 20 vertical
-torso/leg cue pixels within `(24,36)–(39,54)`. Every cue pixel lies inside both
-body presets. The type layer therefore changes contour rhythm without violating
-anchors or behaving like an opaque replacement body.
+Product direction supersedes the original proposal. Compact is the fixed body
+geometry already baked into both `preset-rookie` and `preset-veteran`; its
+`body.type-compact` persisted value is an accepted intentional no-render/default,
+not an additional sprite. Tall/long geometry is rejected and
+`body.type-tall` is deprecated; it must not be offered as a selectable asset.
+Neither historical body-type PNG is modified or included in current acceptance,
+derivatives, combinations, or previews. Separate manifest/application work now
+resolves compact without a file and normalizes legacy tall saves to compact;
+those changes are not part of this asset commit.
 
 ### J10 — Face marks
 
@@ -138,7 +142,7 @@ nearest-neighbor, palette-quantized, and placed on exact runtime canvases:
 
 | Family | Normalized content | Runtime placement |
 |---|---:|---:|
-| Shadow | 38×6 | `(1,1)` in 40×8 |
+| Shadow | Coherent stepped 40×8 oval | Visible manifest anchor `(20,0)`; transparent corners |
 | Rookie body | 30×48 | `(17,9)` in 64×64 |
 | Veteran body | 32×48 | `(16,9)` in 64×64 |
 | Cheerful face | 22×10 | `(21,17)` in 64×64 |
@@ -154,72 +158,128 @@ handheld, shadow, or room pixels.
 
 ## Deterministic palette-remap slots
 
-The three files are opaque RGB, 16×1, and use this stable slot order. Repeated
-paper is intentional for a safe highlight/remap slot.
+`pet/source/base/palette-contract.json` is the canonical executable contract.
+Source body pixels must use the exact token RGB assigned to slots 0–14; the
+derivation tool rejects any other visible RGB. Theme columns below are the exact
+token emitted for the source token in that row.
 
-| Index | Sunset | Sky | Field |
-|---:|---|---|---|
-| 0 | ink | ink | ink |
-| 1 | ink-soft | ink-soft | ink-soft |
-| 2 | paper | paper | paper |
-| 3 | cream | cream | cream |
-| 4 | plum | navy | grass |
-| 5 | coral | sky | teal |
-| 6 | orange | teal | sun |
-| 7 | sun | paper | paper |
-| 8 | wood | orange | orange |
-| 9 | wood-dark | coral | coral |
-| 10 | navy | plum | navy |
-| 11 | sky | wood | sky |
-| 12 | grass | wood-dark | wood |
-| 13 | teal | night | wood-dark |
-| 14 | night | sun | night |
-| 15 | paper | grass | plum |
+| Slot | Canonical source token / RGB | Sunset | Sky | Field |
+|---:|---|---|---|---|
+| 0 | ink `#20233B` | ink | ink | ink |
+| 1 | ink-soft `#4A526D` | wood-dark | navy | teal |
+| 2 | paper `#FFF6D5` | paper | paper | paper |
+| 3 | cream `#F4DFB3` | cream | cream | cream |
+| 4 | navy `#2F4C8A` | coral | sky | grass |
+| 5 | sky `#6EB6E9` | orange | sky | teal |
+| 6 | teal `#42A99C` | coral | teal | grass |
+| 7 | grass `#70B45A` | sun | teal | grass |
+| 8 | sun `#FFC95A` | sun | sky | grass |
+| 9 | orange `#F28B4B` | orange | navy | teal |
+| 10 | coral `#E96168` | coral | coral | coral |
+| 11 | plum `#8D6AAE` | plum | plum | plum |
+| 12 | wood `#B96E46` | wood | wood | wood |
+| 13 | wood-dark `#754534` | wood-dark | wood-dark | wood-dark |
+| 14 | night `#18243D` | night | night | night |
+| 15 | reserved; no source RGB | paper sentinel | paper sentinel | paper sentinel |
 
-Files:
+Transparency is outside the indexed table. Alpha 0 bypasses lookup and is
+emitted as transparent black. Alpha 255 must resolve exactly to a slot 0–14
+source RGB. Partial alpha, unknown RGB, and implicit slot-15 fallback are errors.
+Slot 15 is deliberately unassignable in version 1; changing that rule requires a
+contract-version increment and regenerated derivatives.
 
-- `palettes/color-sunset.png`
-- `palettes/color-sky.png`
-- `palettes/color-field.png`
+The current checked-in remap scope is `body-preset`. It excludes body-type
+overlays, shadow, face, eyes, lips, hair, costume, effects, and room art. Adding
+a new remappable kind requires a contract-version increment. No CSS filter,
+browser canvas, blending, dithering, interpolation, or color-profile conversion
+is part of the algorithm.
 
-Review strip: `pet/previews/base/palette-remaps-32x.png`.
+`pet/source/base/derive-body-palettes.mjs` is dependency-free Node tooling. It
+decodes 8-bit non-interlaced PNG scanlines, validates canonical source RGB and
+binary alpha, replaces each visible RGB with the same-slot theme target, and
+encodes deterministic filter-0 PNGs with zlib level 9:
+
+```sh
+node src/assets/pixel/pet/source/base/derive-body-palettes.mjs --write
+node src/assets/pixel/pet/source/base/derive-body-palettes.mjs --check
+```
+
+`--check` regenerates all strips and derivatives in memory, requires byte
+equality, and enforces at least 20 pairwise visible RGB differences for each
+preset. Exact-color outputs:
+
+- `palettes/color-{sunset,sky,field}.png` — opaque RGB 16×1 strips.
+- `pet/body/derived/rookie-{sunset,sky,field}.png` — three RGBA 64×64 bodies.
+- `pet/body/derived/veteran-{sunset,sky,field}.png` — three RGBA 64×64 bodies.
+
+The principal cream head/skin fill, dark outline, and warm wood shadows remain
+stable so every theme stays recognizably human. Theme color appears in the
+ear/cheek edge, neck, exposed arm, and boot accents that survive jersey coverage.
+
+Review artifacts:
+
+- `pet/previews/base/palette-remaps-32x.png`
+- `pet/previews/base/body-palette-derivatives-4x.png` — rows rookie/veteran;
+  columns sunset/sky/field.
+- `pet/previews/base/palette-jersey-composed-4x.png` — the same order with hair,
+  cap, and home/away jerseys composited above each derivative.
 
 ## Acceptance evidence
 
-Automated Pillow validation passed for all 14 runtime files:
+Both deterministic tools pass in `--check` mode:
 
-- Exact manifest dimensions and formats: one 40×8 RGBA shadow, ten 64×64
-  RGBA layers, and three 16×1 opaque RGB palette maps.
-- Binary runtime alpha, transparent corners, nonempty coverage, and no visible
-  pixels below y=56.
-- Every visible runtime RGB value belongs to the approved 15-color token set.
-- Both body bounding boxes are centered on x=32 and end on baseline row y=56.
-- Round and keen eye bounds center exactly at `(32,22)`; the neutral mouth bound
-  centers exactly at `(32,30)`.
-- The head center `(32,24)` is opaque in both body presets.
-- Every face, eye, mouth, compact cue, and tall cue pixel lies inside both body
-  preset silhouettes. No feature floats outside either base.
-- The three 16-slot palette maps match the table above byte-for-byte.
+```sh
+node src/assets/pixel/pet/source/base/build-shadow-previews.mjs --write
+node src/assets/pixel/pet/source/base/build-shadow-previews.mjs --check
+```
+
+- `derive-body-palettes.mjs` proves every palette strip and all six derivative
+  PNGs are byte-exact outputs of the checked-in contract.
+- Rookie derivatives have 126 pairwise visible RGB differences before costume;
+  veteran derivatives have 166.
+- After either jersey is drawn above the derivative, rookie themes retain
+  68–70 pairwise changed pixels and veteran themes retain 99–100. The enforced
+  post-jersey minimum is 60 pixels.
+- `build-shadow-previews.mjs` proves the 40×8 shadow visibly contains manifest
+  anchor `(20,0)`, retains transparent corners, and reproduces all current base
+  previews byte-for-byte.
+
+Structural validation also confirms:
+
+- Body presets and all six derivatives are exact 64×64 RGBA with binary alpha,
+  canonical/palette-legal RGB only, transparent corners, and no visible pixels
+  below y=56.
+- All derivative alpha masks are identical to their canonical source preset.
+- Both body bounds remain centered on x=32; the head center `(32,24)` remains
+  opaque in every derivative.
+- Round and keen eye bounds center at `(32,22)` and the neutral mouth bound at
+  `(32,30)`.
+- Compact geometry is already present in both body presets. No accepted
+  body-type overlay is required or included in verification.
 
 Visual review artifacts:
 
 - `pet/previews/base/appearance-base-contact-sheet-4x.png` — individual family
-  purity and registration on a contrasting checker.
+  purity and registration on a contrasting checker; body-type overlays are
+  excluded.
 - `pet/previews/base/appearance-base-composites-4x.png` — four representative
-  preset × type × face × eyes × lips combinations with the shadow behind the
-  body. Each reads as a clearly human bald base with visible human ears, arms,
-  hands, legs, and shoes; no muzzle, paws, fur, tail, animal ears, or mascot head
-  is present.
+  preset × color × face × eyes × lips combinations with the corrected shadow
+  behind the body. Each reads as a clearly human bald base with visible human
+  ears, arms, hands, legs, and shoes.
+- `pet/previews/base/shadow-anchor-preview-16x.png` — nearest-neighbor proof that
+  the coherent oval reaches top-center anchor `(20,0)` without filling corners.
 
 ## Known limitations and handoff
 
 - These review composites are intentionally bald and wear only a neutral safe
   underlayer. Hair, jersey, cap, and handheld assets complete the first-launch
   appearance in their separate lane and must be composited above these layers.
-- `body.type-*` is an additive visual cue, not a geometry transform. A future
-  engine that supports masks/erasers may introduce more silhouette variation,
-  but must preserve the current IDs and anchors.
-- The palette strips are remap data, not opacity overlays. Frontend integration
-  must apply indexed remapping to body pixels as specified in `layer-recipes.md`.
+- `body.type-compact` is an accepted intentional no-render/default ID because
+  compact geometry is baked into both presets. `body.type-tall` is rejected and
+  deprecated. Its historical PNG remains untouched solely for repository/save
+  compatibility and is neither selectable nor rendered by the current runtime.
+- Frontend integration should import the six checked-in body derivatives. It
+  does not need browser canvas or CSS color filters. The 16×1 strips and contract
+  remain the authoritative source for regeneration and future native consumers.
 - Browser integration, packaged Windows/macOS rendering, and full hair/costume
   compatibility are outside this asset-only commit and are not claimed here.

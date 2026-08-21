@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "description": "Executable indexed-color contract for Kbogochi composable body sprites.",
+  "canonicalSlots": [
+    { "slot": 0, "token": "ink", "rgb": "#20233B" },
+    { "slot": 1, "token": "ink-soft", "rgb": "#4A526D" },
+    { "slot": 2, "token": "paper", "rgb": "#FFF6D5" },
+    { "slot": 3, "token": "cream", "rgb": "#F4DFB3" },
+    { "slot": 4, "token": "navy", "rgb": "#2F4C8A" },
+    { "slot": 5, "token": "sky", "rgb": "#6EB6E9" },
+    { "slot": 6, "token": "teal", "rgb": "#42A99C" },
+    { "slot": 7, "token": "grass", "rgb": "#70B45A" },
+    { "slot": 8, "token": "sun", "rgb": "#FFC95A" },
+    { "slot": 9, "token": "orange", "rgb": "#F28B4B" },
+    { "slot": 10, "token": "coral", "rgb": "#E96168" },
+    { "slot": 11, "token": "plum", "rgb": "#8D6AAE" },
+    { "slot": 12, "token": "wood", "rgb": "#B96E46" },
+    { "slot": 13, "token": "wood-dark", "rgb": "#754534" },
+    { "slot": 14, "token": "night", "rgb": "#18243D" },
+    { "slot": 15, "token": "reserved-15", "rgb": null }
+  ],
+  "transparency": {
+    "allowedAlpha": [0, 255],
+    "transparentInput": "Alpha 0 bypasses lookup and is emitted as RGBA 0,0,0,0.",
+    "visibleInput": "Alpha 255 must match exactly one canonical RGB in slots 0-14.",
+    "partialAlpha": "Rejected. Runtime body sources and derivatives require binary alpha."
+  },
+  "scope": {
+    "remappableKinds": ["body-preset"],
+    "checkedInDerivatives": ["body-preset"],
+    "intentionalNoRenderDefault": "body.type-compact",
+    "deprecatedRejected": ["body.type-tall"],
+    "structuralLayersExcluded": ["body-type-overlay", "pet-shadow", "face", "eyes", "lips", "hair", "costume", "effect", "room"],
+    "note": "Compact geometry is baked into both body presets. No body-type overlay participates in version-1 remapping or accepted composition."
+  },
+  "reservedSlot15": {
+    "sourceBehavior": "No canonical source RGB maps to slot 15. Encountering an unknown source RGB is an error, never an implicit slot-15 lookup.",
+    "stripBehavior": "Every theme writes paper to slot 15 as a visible sentinel. The value is never consumed by version-1 body sources.",
+    "futureBehavior": "Assigning slot 15 requires a contract-version increment and regenerated derivatives."
+  },
+  "themes": {
+    "sunset": {
+      "stripPath": "src/assets/pixel/palettes/color-sunset.png",
+      "targetTokens": ["ink", "wood-dark", "paper", "cream", "coral", "orange", "coral", "sun", "sun", "orange", "coral", "plum", "wood", "wood-dark", "night", "paper"]
+    },
+    "sky": {
+      "stripPath": "src/assets/pixel/palettes/color-sky.png",
+      "targetTokens": ["ink", "navy", "paper", "cream", "sky", "sky", "teal", "teal", "sky", "navy", "coral", "plum", "wood", "wood-dark", "night", "paper"]
+    },
+    "field": {
+      "stripPath": "src/assets/pixel/palettes/color-field.png",
+      "targetTokens": ["ink", "teal", "paper", "cream", "grass", "teal", "grass", "grass", "grass", "teal", "coral", "plum", "wood", "wood-dark", "night", "paper"]
+    }
+  },
+  "derivatives": [
+    { "source": "src/assets/pixel/pet/body/preset-rookie.png", "theme": "sunset", "output": "src/assets/pixel/pet/body/derived/rookie-sunset.png" },
+    { "source": "src/assets/pixel/pet/body/preset-rookie.png", "theme": "sky", "output": "src/assets/pixel/pet/body/derived/rookie-sky.png" },
+    { "source": "src/assets/pixel/pet/body/preset-rookie.png", "theme": "field", "output": "src/assets/pixel/pet/body/derived/rookie-field.png" },
+    { "source": "src/assets/pixel/pet/body/preset-veteran.png", "theme": "sunset", "output": "src/assets/pixel/pet/body/derived/veteran-sunset.png" },
+    { "source": "src/assets/pixel/pet/body/preset-veteran.png", "theme": "sky", "output": "src/assets/pixel/pet/body/derived/veteran-sky.png" },
+    { "source": "src/assets/pixel/pet/body/preset-veteran.png", "theme": "field", "output": "src/assets/pixel/pet/body/derived/veteran-field.png" }
+  ],
+  "algorithm": [
+    "Decode an 8-bit non-interlaced RGB/RGBA PNG and reconstruct filtered scanlines exactly.",
+    "For alpha 0, emit transparent black and do not perform a palette lookup.",
+    "Reject partial alpha and reject every visible RGB not present in canonical slots 0-14.",
+    "Resolve the canonical source RGB to its slot, then resolve that theme's target token at the same slot.",
+    "Emit the target token's exact RGB with alpha 255; do not blend, dither, interpolate, or color-correct.",
+    "Encode filter-0 PNG scanlines with deterministic zlib level 9.",
+    "In --check mode, regenerate every strip and derivative in memory, require byte equality, and require at least 20 pairwise visible RGB differences between theme derivatives of the same preset."
+  ]
+}
