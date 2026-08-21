@@ -1,79 +1,174 @@
 # Missing Pixel Asset Generation Plan
 
-## Purpose and boundary
+## Purpose, authority, and release order
 
-This is an ImageGen-ready production plan for the placeholder entries that remain in `asset-manifest.json`. It does not authorize generation, does not claim that the assets exist, and does not promote generated drafts to accepted runtime assets. The existing whole-character sprites are reference-quality prototype fallbacks; they do not satisfy the modular layer or animation contracts below.
+This is the ImageGen-ready production plan for every placeholder in the canonical [asset manifest](./asset-manifest.json). It does not authorize generation, claim that a draft exists, or promote generated art to runtime status. The manifest is authoritative for IDs, paths, dimensions, frames, anchors, and status; this plan supplies ordering and acceptance gates.
 
-Manifest v2 currently has 37 placeholder entries: 35 require image files and are covered by J01–J21 below; two are intentional `none` selections with no file. The delivered fallback silhouette is outside that placeholder count.
+Appearance selection is part of the first-launch path (`Setup → appearance preview → confirm → Room`). Therefore **Phase A composable appearance is release-gating**. The preview must represent the complete saved selection during setup and after persistence in the Room before room plates, effects, or drill icons can displace that work.
 
-Use the built-in ImageGen tool for every generation job. Issue **one built-in call per distinct sheet or standalone asset** so a rejected job can be regenerated without drifting an unrelated family. Do not use a single call with multiple unrelated outputs. Do not switch to the CLI/API path unless a user explicitly requests it or approves a true-native-transparency fallback after chroma-key processing fails.
+Manifest v2 has 37 placeholder entries:
 
-## Authoritative inputs
+- 35 require files: 22 Phase A appearance/composition files, four Phase B room plates, five Phase C effect strips, and four Phase D drill icons.
+- Two are intentional no-render selections (`costume.cap-none` and `costume.handheld-none`) and never produce files.
+- `pet.fallback-silhouette` is already delivered and is not part of the 37 placeholders.
 
-Every call must name the role of each input:
+Use built-in ImageGen for generated art. Make **one built-in call per distinct sheet or standalone asset job**; never combine unrelated jobs in one call. Palette-remap files are deterministic data exports, not generated art, so Phase A04 makes no ImageGen call. Do not switch to the CLI/API path unless the user explicitly requests it or approves a true-native-transparency fallback after the built-in chroma-key workflow fails.
 
-1. `concepts/pixel-game-style-sheet-v1.png` — authoritative pixel-art proportions, materials, UI grammar, and palette mood.
-2. `concepts/pixel-game-room-concept-v2.png` — authoritative corrected human character identity and clubhouse composition.
-3. `src/assets/pixel/character/poses/idle-front.png` plus the relevant accepted pose/expression/variant/action PNGs — identity and silhouette references, not edit targets.
-4. `src/assets/pixel/ui/runtime-16/previews/runtime-icons-contact-sheet.png` — authoritative runtime-scale line weight and pixel density reference for 16px effects/drill icons; the accepted 32px source contact sheet remains a detail reference only.
-5. `src/assets/pixel/materials/previews/*-3x3.png` — accepted room material and repeat-frequency references.
-6. `tokens.md` and `src/app/design-system.css` — exact 15-color runtime palette, including `night` (`#18243D`), and semantic role mapping.
-7. `layer-recipes.md` — mandatory 64×64 bounds, anchors, baseline, z-order, and compatibility contract.
+## Authoritative references
 
-The character identity lock remains: a clearly human chibi baseball player with peach skin, visible human ears, brown side-parted hair, humanoid hands/arms/legs, navy shoes, and no muzzle, paws, fur, body-mounted animal ears, mascot head, or blob silhouette. Animal themes are clothing only.
+Every call must label each input's role:
 
-## Audited generation jobs
+1. [Pixel-game style sheet](./concepts/pixel-game-style-sheet-v1.png) — reference image for proportions, materials, UI grammar, and palette mood.
+2. [Corrected room concept](./concepts/pixel-game-room-concept-v2.png) — reference image for the human character identity and clubhouse composition.
+3. [Idle whole-character prototype](../../src/assets/pixel/character/poses/idle-front.png) plus the relevant accepted pose/expression/variant/action PNGs — identity and silhouette references, not edit targets or layer sources.
+4. [Runtime 16px icon contact sheet](../../src/assets/pixel/ui/runtime-16/previews/runtime-icons-contact-sheet.png) — runtime line weight and pixel-density reference for effects/drill icons. The accepted 32px contact sheet is detail reference only.
+5. `src/assets/pixel/materials/previews/*-3x3.png` — room repeat-frequency references.
+6. [Design tokens](./tokens.md) and [frontend tokens](../../src/app/design-system.css) — exact 15-color runtime palette and semantic role mapping.
+7. [Layer recipes](./layer-recipes.md) — mandatory 64×64 bounds, anchors, baseline, z-order, and compatibility contract.
+8. [Asset integration guide](./asset-integration.md) — current whole-character fallback behavior and the frontend coverage note that Phase A gates removing.
 
-Each row is one built-in ImageGen call. A sheet may contain only the listed, closely related assets; export each cell to the exact runtime path after review.
+The character identity lock is a clearly human chibi baseball player with peach skin, visible human ears, brown side-parted hair, humanoid hands/arms/legs, and navy shoes. Do not introduce a muzzle, paws, fur, body-mounted animal ears, mascot head, or blob silhouette. Animal themes are clothing only.
 
-| Job | Built-in call output | Manifest IDs and target runtime paths | Native export | Transparency / frames |
-|---|---|---|---:|---|
-| J01 | Room background plate | `room.clubhouse-background` → `src/assets/pixel/room/clubhouse-background.png` | 312×158 | Opaque, 1 frame |
-| J02 | Room decor plate | `room.clubhouse-decor` → `src/assets/pixel/room/clubhouse-decor.png` | 312×158 | RGBA, 1 frame |
-| J03 | Room furniture plate | `room.clubhouse-furniture` → `src/assets/pixel/room/clubhouse-furniture.png` | 312×158 | RGBA, 1 frame |
-| J04 | Room foreground plate | `room.clubhouse-foreground` → `src/assets/pixel/room/clubhouse-foreground.png` | 312×158 | RGBA, 1 frame |
-| J05 | Pet shadow | `pet.shadow.oval` → `src/assets/pixel/pet/shadow-oval.png` | 40×8 | RGBA, 1 frame |
-| J06 | Body preset sheet | `body.preset-rookie`, `body.preset-veteran` → `src/assets/pixel/pet/body/{preset-rookie,preset-veteran}.png` | 64×64 each | RGBA, 1 frame each |
-| J07 | Body-type overlay sheet | `body.type-compact`, `body.type-tall` → `src/assets/pixel/pet/body/{type-compact,type-tall}.png` | 64×64 each | RGBA, 1 frame each |
-| J08 | Palette-remap strip | `color.sunset`, `color.sky`, `color.field` → `src/assets/pixel/palettes/{color-sunset,color-sky,color-field}.png` | 16×1 each | Opaque indexed/RGB |
-| J09 | Hair layer sheet | `hair.short-side-part`, `hair.curly-crop`, `hair.ponytail` → `src/assets/pixel/pet/hair/{short-side-part,curly-crop,ponytail}.png` | 64×64 each | RGBA, 1 frame each |
-| J10 | Face layer sheet | `face.cheerful`, `face.calm` → `src/assets/pixel/pet/face/{cheerful,calm}.png` | 64×64 each | RGBA, 1 frame each |
-| J11 | Eye layer sheet | `eyes.round`, `eyes.keen` → `src/assets/pixel/pet/eyes/{round,keen}.png` | 64×64 each | RGBA, 1 frame each |
-| J12 | Lips layer sheet | `lips.smile`, `lips.neutral` → `src/assets/pixel/pet/lips/{smile,neutral}.png` | 64×64 each | RGBA, 1 frame each |
-| J13 | Jersey layer sheet | `costume.jersey-home`, `costume.jersey-away` → `src/assets/pixel/pet/costume/{jersey-home,jersey-away}.png` | 64×64 each | RGBA, 1 frame each |
-| J14 | Cap layer | `costume.cap-navy` → `src/assets/pixel/pet/costume/cap-navy.png` | 64×64 | RGBA, 1 frame |
-| J15 | Handheld layer sheet | `costume.handheld-glove`, `costume.handheld-ball` → `src/assets/pixel/pet/costume/{handheld-glove,handheld-ball}.png` | 64×64 each | RGBA, 1 frame each |
-| J16 | Idle animation strip | `effect.pet-idle` → `src/assets/pixel/effects/pet-idle.png` | 32×16 | RGBA, 2 × 16×16 frames |
-| J17 | Training effect strip | `effect.activity-training` → `src/assets/pixel/effects/activity-training.png` | 48×20 | RGBA, 2 × 24×20 frames |
-| J18 | Play effect strip | `effect.activity-play` → `src/assets/pixel/effects/activity-play.png` | 48×20 | RGBA, 2 × 24×20 frames |
-| J19 | Rest effect strip | `effect.activity-rest` → `src/assets/pixel/effects/activity-rest.png` | 32×16 | RGBA, 2 × 16×16 frames |
-| J20 | Result effect strip | `effect.result-ready` → `src/assets/pixel/effects/result-ready.png` | 84×20 | RGBA, 3 × 28×20 frames |
-| J21 | Drill icon sheet | four `drill.icon-*` IDs → `src/assets/pixel/drills/icon-{bullpen-pitching,tee-batting,fungo-drill,conditioning}.png` | 16×16 each | RGBA, 1 frame each |
+## Phase A — first-launch appearance (release-gating)
 
-`costume.cap-none` and `costume.handheld-none` intentionally have no file and require no generation. `pet.fallback-silhouette` is already mapped to the delivered `character/silhouettes/front-idle.png` and also requires no generation.
+### Manifest inventory and exact outputs
 
-J08 is the only asset family better authored deterministically from the approved palette values. Keep it in the audited job list because the manifest requires files, but export exact indexed swatches from the approved token mapping after the visual palette proposal is accepted; do not accept uncontrolled generated RGB values.
+`appearanceSlots` declares ten selectable families. It contains 21 file-backed selections plus two intentional no-render selections. `pet.shadow.oval` is a shared composition file, bringing Phase A to **22 file-producing assets**.
+
+| Family | Manifest IDs → exact runtime paths | Count |
+|---|---|---:|
+| Shared shadow | `pet.shadow.oval` → `src/assets/pixel/pet/shadow-oval.png` | 1 |
+| `bodyPresetId` | `body.preset-rookie` → `src/assets/pixel/pet/body/preset-rookie.png`; `body.preset-veteran` → `src/assets/pixel/pet/body/preset-veteran.png` | 2 |
+| `bodyTypeId` | `body.type-compact` → `src/assets/pixel/pet/body/type-compact.png`; `body.type-tall` → `src/assets/pixel/pet/body/type-tall.png` | 2 |
+| `colorId` | `color.sunset` → `src/assets/pixel/palettes/color-sunset.png`; `color.sky` → `src/assets/pixel/palettes/color-sky.png`; `color.field` → `src/assets/pixel/palettes/color-field.png` | 3 |
+| `faceId` | `face.cheerful` → `src/assets/pixel/pet/face/cheerful.png`; `face.calm` → `src/assets/pixel/pet/face/calm.png` | 2 |
+| `eyesId` | `eyes.round` → `src/assets/pixel/pet/eyes/round.png`; `eyes.keen` → `src/assets/pixel/pet/eyes/keen.png` | 2 |
+| `lipsId` | `lips.smile` → `src/assets/pixel/pet/lips/smile.png`; `lips.neutral` → `src/assets/pixel/pet/lips/neutral.png` | 2 |
+| `hairId` | `hair.short-side-part` → `src/assets/pixel/pet/hair/short-side-part.png`; `hair.curly-crop` → `src/assets/pixel/pet/hair/curly-crop.png`; `hair.ponytail` → `src/assets/pixel/pet/hair/ponytail.png` | 3 |
+| `costumeSlots.jersey` | `costume.jersey-home` → `src/assets/pixel/pet/costume/jersey-home.png`; `costume.jersey-away` → `src/assets/pixel/pet/costume/jersey-away.png` | 2 |
+| `costumeSlots.cap` | `costume.cap-navy` → `src/assets/pixel/pet/costume/cap-navy.png`; `costume.cap-none` → no file (`path: null`, intentional no-render) | 1 file + 1 none |
+| `costumeSlots.handheld` | `costume.handheld-glove` → `src/assets/pixel/pet/costume/handheld-glove.png`; `costume.handheld-ball` → `src/assets/pixel/pet/costume/handheld-ball.png`; `costume.handheld-none` → no file (`path: null`, intentional no-render) | 2 files + 1 none |
+
+Supporting assets are deliberately distinct from the selectable layers:
+
+- Delivered failure fallback: `pet.fallback-silhouette` → `src/assets/pixel/character/silhouettes/front-idle.png`. It is a whole character that does not preserve the selected appearance.
+- Delivered whole-character prototypes: `character.silhouettes`, `character.poses`, `character.expressions`, `character.variants`, and `character.actions` under `src/assets/pixel/character/**`. They remain reference-quality prototypes/fallback presentation frames; expressions and variants must not be cropped or relabelled as modular layers, and actions are not animation cycles.
+- Current normal unsupported-combination fallback: `src/assets/pixel/character/poses/idle-front.png`, with saved IDs exposed in semantic text and the coverage note visible.
+
+### Dependency order and jobs
+
+Do not start a dependent family until its preceding family passes anchors, palette, and layer-purity checks. This prevents later sheets from compensating for faulty base geometry.
+
+| Order | Job | Output and manifest coverage | Export contract |
+|---:|---|---|---|
+| 1 | A01 shared shadow | `pet.shadow.oval` | One built-in call; 40×8 RGBA; baseline anchor `(20,0)` |
+| 2 | A02 body preset sheet | `body.preset-rookie`, `body.preset-veteran` | One built-in call; two 64×64 RGBA cells; baseline `(32,56)` |
+| 3 | A03 body-type overlay sheet | `body.type-compact`, `body.type-tall` | One built-in call; two 64×64 RGBA cells; baseline `(32,56)`; overlay pixels only |
+| 4 | A04 palette maps | `color.sunset`, `color.sky`, `color.field` | **No ImageGen call**; deterministic token-to-index export; three opaque 16×1 RGB/indexed files |
+| 5 | A05 face sheet | `face.cheerful`, `face.calm` | One built-in call; two 64×64 RGBA feature-only cells; `faceCenter (32,24)` |
+| 6 | A06 eye sheet | `eyes.round`, `eyes.keen` | One built-in call; two 64×64 RGBA feature-only cells; `eyeLine (32,22)` |
+| 7 | A07 lip sheet | `lips.smile`, `lips.neutral` | One built-in call; two 64×64 RGBA feature-only cells; `mouthLine (32,30)` |
+| 8 | A08 hair sheet | all three `hair.*` IDs | One built-in call; three 64×64 RGBA hair-only cells; `hairTop (32,12)`; every style cap-compatible |
+| 9 | A09 jersey sheet | both `costume.jersey-*` IDs | One built-in call; two 64×64 RGBA garment-only cells; `jerseyCollar (32,38)` |
+| 10 | A10 cap | `costume.cap-navy` | One built-in call; one 64×64 RGBA accessory-only cell; `capCrown (32,10)` |
+| 11 | A11 handheld sheet | `costume.handheld-glove`, `costume.handheld-ball` | One built-in call; two 64×64 RGBA accessory-only cells; `rightHand (45,43)` |
+
+Shared contract for all 64×64 layers:
+
+- Use the manifest's order and z-indices: shadow → body preset → body type → color remap → face → eyes → lips → hair → jersey → cap → handheld → state effect.
+- Use baseline `(32,56)` and the named family anchors above on an integer grid. A sheet cell is always placed into the exact native canvas; do not crop each result to its visible pixels.
+- Preserve layer purity. A feature layer contains no head/body; hair contains no face or cap; a jersey contains no skin, hair, cap, handheld, shadow, or background; accessories contain only their declared object.
+- Treat palette remapping as a deterministic render operation over indexed base pixels. Generated RGB guesses must never enter the three palette files.
+- Keep the current `idle-front.png` whole-character fallback and coverage note active while any required selected layer is missing, rejected, or not wired into both first-launch preview and persisted Room rendering. A missing file must never produce a partially assembled player.
+- Intentional `none` selections bypass lookup and render nothing for that slot; they must not trigger the fallback.
+
+### Combination QA and visual sampling
+
+The Cartesian appearance space is:
+
+`2 body presets × 2 body types × 3 colors × 3 hair styles × 2 faces × 2 eyes × 2 lips × 2 jerseys × 2 caps × 3 handhelds = 3,456 combinations`.
+
+Automated composition is exhaustive. A deterministic test must render all 3,456 combinations at 64×64 and assert: every manifest lookup resolves or is an intentional `none`; output bounds and baseline are stable; transparent corners remain transparent; no pixels appear below y=56 unless explicitly allowed; palette is legal; no layer is silently omitted; and no composited output is empty. The run must also compare per-layer masks to detect cross-family pixel contamination, forbidden overlap/double outlines, cap/hair intersection violations, and pixels cropped at canvas edges. Save machine-readable failures keyed by all ten selected IDs.
+
+Human visual review uses a bounded matrix; it must not claim review of all 3,456:
+
+| Visual sample set | Count | Required coverage |
+|---|---:|---|
+| Deterministic pairwise set | 24 target, maximum 36 | Generate with a fixed-seed IPOG/pairwise algorithm in manifest option order. Every option and every cross-family option pair appears at least once. If 24 rows do not achieve pairwise coverage, use the algorithm's minimum result up to 36 and record the actual fixture. |
+| Geometry extremes | 8 | Rookie/veteran × compact/tall, each with cap on/off and handheld present/none; rotate colors, hair, features, and jerseys without duplicating a pairwise row. |
+| Accessory stress | 6 | Each hair with cap on and off; include glove, ball, and none across both jerseys, prioritizing ponytail/cap and right-hand intersections. |
+| Context proof | 4 | Default and maximum-contrast selections in first-launch Setup preview and persisted Room, each at logical scale 1 and integer 2×. |
+
+The pairwise fixture is generated and checked in as QA evidence after assets exist. Review contact sheets at native scale and nearest-neighbor 2×/3×. Record defects by combination IDs and regenerate only the responsible family/job.
+
+### Phase A acceptance and manifest promotion
+
+Phase A passes only when all of the following are true:
+
+1. All 22 file-producing assets exist at exact manifest paths and match format, dimensions, frame count, alpha/opacity, anchors, and palette; both intentional `none` entries remain `path: null`, `frames: 0`, and `format: none`.
+2. Prompt records identify every reference image's role; deterministic palette-map source values and index order are recorded separately.
+3. Automated asset checks and the exhaustive 3,456-combination composition run pass with zero unresolved IDs, empty composites, crop, illegal colors, layer impurity, or anchor violations.
+4. A separate visual reviewer accepts human identity, family consistency, cap/hair compatibility, accessory alignment, and the bounded visual sampling matrix at native and integer scales.
+5. Setup preview, review confirmation, saved Room, and Costume editor render the same selected combination; persistence/reload and all intentional-none cases pass.
+6. Missing/corrupt required layers still switch atomically to `pet.fallback-silhouette`, preserve accessible selected-ID text, and expose only the privacy-safe missing asset ID.
+
+Promote a Phase A manifest entry from `placeholder` only in the dedicated accepted family commit that contains its source, extracted runtime file(s), prompt/evidence, and manifest update. Do not mark the Phase complete based on contact sheets or isolated layers. The frontend coverage note in `asset-integration.md` and the UI may be removed only after every Phase A entry is promoted, composition/persistence checks pass, and the modular renderer is the default in Setup and Room. Until then, keep the whole-sprite fallback active.
+
+## Later phases — non-gating until Phase A passes
+
+No later job is dropped. It may be researched in parallel, but it must not take production/review capacity needed to close Phase A.
+
+### Phase B — room plates
+
+| Job | Manifest ID → exact runtime path | Native export |
+|---|---|---:|
+| B01 | `room.clubhouse-background` → `src/assets/pixel/room/clubhouse-background.png` | 312×158 opaque |
+| B02 | `room.clubhouse-decor` → `src/assets/pixel/room/clubhouse-decor.png` | 312×158 RGBA |
+| B03 | `room.clubhouse-furniture` → `src/assets/pixel/room/clubhouse-furniture.png` | 312×158 RGBA |
+| B04 | `room.clubhouse-foreground` → `src/assets/pixel/room/clubhouse-foreground.png` | 312×158 RGBA |
+
+Use one built-in call per plate. Reconstruct the exact 312×158 stage at logical canvas `(4,36)` in manifest z-bands without seams, duplicated objects, baked-in pet/UI, or occluded hit targets.
+
+### Phase C — state and activity effects
+
+| Job | Manifest ID → exact runtime path | Strip export |
+|---|---|---|
+| C01 | `effect.pet-idle` → `src/assets/pixel/effects/pet-idle.png` | 32×16; 2 × 16×16 frames |
+| C02 | `effect.activity-training` → `src/assets/pixel/effects/activity-training.png` | 48×20; 2 × 24×20 frames |
+| C03 | `effect.activity-play` → `src/assets/pixel/effects/activity-play.png` | 48×20; 2 × 24×20 frames |
+| C04 | `effect.activity-rest` → `src/assets/pixel/effects/activity-rest.png` | 32×16; 2 × 16×16 frames |
+| C05 | `effect.result-ready` → `src/assets/pixel/effects/result-ready.png` | 84×20; 3 × 28×20 frames |
+
+Use one built-in call per strip. Require exact frame count, equal integer cells, no frame drift, a static first frame for `prefers-reduced-motion`, and no indefinite completion loop.
+
+### Phase D — drill icons
+
+| Job | Manifest IDs → exact runtime paths | Native export |
+|---|---|---:|
+| D01 | `drill.icon-bullpen-pitching` → `src/assets/pixel/drills/icon-bullpen-pitching.png`; `drill.icon-tee-batting` → `src/assets/pixel/drills/icon-tee-batting.png`; `drill.icon-fungo-drill` → `src/assets/pixel/drills/icon-fungo-drill.png`; `drill.icon-conditioning` → `src/assets/pixel/drills/icon-conditioning.png` | four 16×16 RGBA cells |
+
+Use one built-in call for the closely related four-cell sheet. Export and review at native 16×16; do not rely on browser reduction from 32×32. Icons remain paired with accessible drill names.
 
 ## Prompt and transparency workflow
 
-Shape each call with the `stylized-concept` prompt schema:
+Shape each generated-art call with the `stylized-concept` prompt schema:
 
 ```text
 Use case: stylized-concept
 Asset type: Kbogochi production pixel-game <sheet/plate/icon>
 Input images: Image 1 style reference; Image 2 corrected room/human identity reference; Image 3 relevant accepted runtime asset reference.
-Primary request: <only the J-row assets, exact cell order, pose/layer content, and frame count>
+Primary request: <only one job's listed assets, exact cell order, pose/layer content, and frame count>
 Style/medium: crisp late-1990s handheld pixel art; square pixel clusters; 1-pixel #20233B outline where the layer contract permits; hard two-step shading; no antialiasing, blur, gradient, or subpixel detail.
 Color palette: only #20233B, #4A526D, #FFF6D5, #F4DFB3, #2F4C8A, #6EB6E9, #42A99C, #70B45A, #FFC95A, #F28B4B, #E96168, #8D6AAE, #B96E46, #754534, #18243D.
-Composition: integer grid; equal cells; exact shared anchors; generous separation; no crop; no overlap between cells.
-Constraints: preserve the human identity lock; no captions, labels, watermark, cast shadow, contact shadow, reflection, extra object, or unrequested frame.
+Composition: integer grid; equal cells; exact shared anchors; generous separation; no crop or overlap between cells.
+Constraints: preserve the human identity lock and layer purity; no captions, labels, watermark, cast shadow, contact shadow, reflection, extra object, or unrequested frame.
 ```
 
-For every transparent sheet or plate, add a perfectly flat chroma-key background. Default to `#FF00FF` because the runtime palette contains green; use `#00FF00` only when the subject contains no green/teal and magenta despill harms skin tones. Require a uniform key with no lighting, texture, floor, shadows, or key color in the subject.
+For a transparent sheet or plate, require a perfectly flat chroma-key background. Default to `#FF00FF` because the runtime palette contains green; use `#00FF00` only when the subject contains no green/teal and magenta despill harms skin tones. The key must be uniform with no lighting, texture, floor, shadow, or key color in the subject.
 
-After generation:
+After each built-in call:
 
-1. Copy the selected built-in output into a workspace staging directory; never reference only the default generated-image location.
+1. Copy the selected output into a workspace staging directory; never leave a project-referenced asset only in the default generated-image location.
 2. Run the installed helper, not a project-local substitute:
 
    ```sh
@@ -87,41 +182,17 @@ After generation:
      --despill
    ```
 
-3. Validate alpha and edge fringe. If needed, retry once with `--edge-contract 1`. Do not silently switch to CLI `gpt-image-1.5`; a true-native-transparency fallback requires explicit user approval and `OPENAI_API_KEY`.
-4. Crop cells by a documented fixed grid, not visual guessing; resize only with nearest-neighbor; place into exact native canvases and anchors.
+3. Validate alpha and fringe; retry once with `--edge-contract 1` if needed. Do not silently switch to CLI `gpt-image-1.5`; true-native transparency requires explicit user approval and `OPENAI_API_KEY`.
+4. Crop cells by a documented fixed grid, resize only by nearest-neighbor, and place each into its exact native canvas/anchor.
 
-## Modular compatibility QA
+## Shared acceptance and commit gates
 
-Generation is not acceptance. Every modular layer must pass all combinations implied by `appearanceSlots`:
+- Visible runtime pixels use only the 15 approved token colors, including `night` (`#18243D`), unless a reviewed exception is recorded.
+- RGBA assets have transparent corners and no key-color fringe; assets declared opaque do not rely on alpha.
+- Runtime code imports extracted files, never a source sheet. Placement and scaling stay integer with smoothing disabled.
+- Test logical scale 1 and integer 2×/3×. Browser/development evidence must not be described as packaged Windows/macOS evidence.
+- Icons and animation never replace accessible text or communicate state through color/motion alone.
 
-- Exact 64×64 RGBA canvas, transparent corners, shared baseline `(32,56)`, and no unintended pixels below y=56.
-- Face/eyes/lips align at `faceCenter`, `eyeLine`, and `mouthLine`; hair aligns to `hairTop`/`hairFront`; jersey, cap, and handheld align to their named anchors.
-- Each layer contains only its declared pixels. A face file cannot contain a head/body; a jersey cannot bake in skin, hair, cap, shadow, or background.
-- Every body preset × body type × color × face × eyes × lips × hair × jersey × cap × handheld combination is checked for gaps, double outlines, overpaint, crop, and cap/hair incompatibility.
-- Whole-character fallback remains visibly bounded and semantic text continues to expose selected IDs when any required layer is unavailable.
+Use one dedicated asset-family commit after each accepted job or tightly coupled sheet/extraction set. Include source, runtime files, prompt record, validation evidence, and manifest status change together. Use OMC trailers including `Constraint`, `Confidence`, `Scope-risk`, and any `Not-tested` packaged-platform gap. Do not mix frontend behavior changes with generation commits.
 
-Animation/effect strips must have exact frame counts and equal integer cell sizes, no frame drift, no indefinite result loop, and a valid static first frame for `prefers-reduced-motion`. Drill icons must be authored/exported and reviewed at native 16×16, remain paired with drill names, and never rely on browser reduction from a 32×32 source.
-
-## Palette, alpha, and room QA
-
-- Runtime visible pixels use only the 15 token colors, including `night` (`#18243D`), unless a reviewed exception is recorded.
-- Transparent assets are RGBA with fully transparent corners and no key-color fringe; material/background assets declared opaque contain no alpha-dependent pixels.
-- Dimensions match the manifest exactly. No runtime crop, fractional scaling, smoothing, blur, or source-sheet import is allowed.
-- Separated room plates reconstruct the exact 312×158 stage at logical canvas `(4,36)` in the documented z bands without seams, duplicated furniture, baked-in pet/UI, or occluded hit targets.
-- Test at logical scale 1 and integer 2×/3×. Record the exact build and distinguish browser/development evidence from packaged Windows/macOS evidence.
-- Icons never replace accessible text. State, selection, warning, and low/critical condition information must remain available through text/semantics and not color or motion alone.
-
-## Commit and acceptance gates
-
-Use one dedicated asset-family commit after each accepted job or tightly coupled sheet/extraction set. Include the generated source, extracted runtime files, prompt record, validation evidence, and manifest status update together. Use OMC trailers including `Constraint`, `Confidence`, `Scope-risk`, and any `Not-tested` packaged-platform gap. Do not mix frontend behavior changes into an asset-generation commit.
-
-An asset moves from `placeholder` only when:
-
-1. The exact path exists and dimensions/format/alpha match the manifest.
-2. The prompt and authoritative reference roles are recorded.
-3. Automated palette, alpha, dimension, frame-grid, and edge checks pass.
-4. A separate visual review accepts human identity, style match, layer purity, anchor alignment, and integer-scale readability.
-5. For modular families, the compatibility matrix passes—not just an isolated contact sheet.
-6. The consuming frontend has a safe fallback and accessible text/icon behavior.
-
-Packaged-platform visual acceptance remains separate. No generated asset commit may claim Windows/macOS packaged evidence without a checksummed artifact and platform-specific QA record.
+An asset moves from `placeholder` only when its exact path, format, dimensions, alpha, frame grid, anchors, palette, prompt/reference record, automated checks, and separate visual review all pass. Packaged-platform acceptance remains separate unless a checksummed platform artifact and platform-specific QA record exist.
