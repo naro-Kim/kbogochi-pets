@@ -48,7 +48,7 @@ Do not use image hue, opacity, animation, or an icon silhouette as the only sign
 
 ## Integer dimensions and rendering
 
-- Logical canvas: exactly 320×288; room stage: 312×158 within the documented safe inset.
+- Logical canvas: exactly 320×288. The room plates are exactly 312×158 and mount at canvas `(4,36)` within the documented safe inset; they do not include side bleed.
 - Character idle/variant/pose assets: 64×64. Current action assets: 96×96.
 - Functional action, condition, ability, and state icons: native 16×16 files from `ui/runtime-16/`; the browser must not downscale their 32×32 sources.
 - Decorative room icons: native 32×32 files from `ui/decor/`; keep them at integer logical dimensions.

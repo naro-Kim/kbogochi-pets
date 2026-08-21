@@ -17,7 +17,7 @@ Every call must name the role of each input:
 3. `src/assets/pixel/character/poses/idle-front.png` plus the relevant accepted pose/expression/variant/action PNGs — identity and silhouette references, not edit targets.
 4. `src/assets/pixel/ui/runtime-16/previews/runtime-icons-contact-sheet.png` — authoritative runtime-scale line weight and pixel density reference for 16px effects/drill icons; the accepted 32px source contact sheet remains a detail reference only.
 5. `src/assets/pixel/materials/previews/*-3x3.png` — accepted room material and repeat-frequency references.
-6. `tokens.md` and `src/app/design-system.css` — exact 14-color runtime palette and semantic role mapping.
+6. `tokens.md` and `src/app/design-system.css` — exact 15-color runtime palette, including `night` (`#18243D`), and semantic role mapping.
 7. `layer-recipes.md` — mandatory 64×64 bounds, anchors, baseline, z-order, and compatibility contract.
 
 The character identity lock remains: a clearly human chibi baseball player with peach skin, visible human ears, brown side-parted hair, humanoid hands/arms/legs, navy shoes, and no muzzle, paws, fur, body-mounted animal ears, mascot head, or blob silhouette. Animal themes are clothing only.
@@ -28,10 +28,10 @@ Each row is one built-in ImageGen call. A sheet may contain only the listed, clo
 
 | Job | Built-in call output | Manifest IDs and target runtime paths | Native export | Transparency / frames |
 |---|---|---|---:|---|
-| J01 | Room background plate | `room.clubhouse-background` → `src/assets/pixel/room/clubhouse-background.png` | 320×158 | Opaque, 1 frame |
-| J02 | Room decor plate | `room.clubhouse-decor` → `src/assets/pixel/room/clubhouse-decor.png` | 320×158 | RGBA, 1 frame |
-| J03 | Room furniture plate | `room.clubhouse-furniture` → `src/assets/pixel/room/clubhouse-furniture.png` | 320×158 | RGBA, 1 frame |
-| J04 | Room foreground plate | `room.clubhouse-foreground` → `src/assets/pixel/room/clubhouse-foreground.png` | 320×158 | RGBA, 1 frame |
+| J01 | Room background plate | `room.clubhouse-background` → `src/assets/pixel/room/clubhouse-background.png` | 312×158 | Opaque, 1 frame |
+| J02 | Room decor plate | `room.clubhouse-decor` → `src/assets/pixel/room/clubhouse-decor.png` | 312×158 | RGBA, 1 frame |
+| J03 | Room furniture plate | `room.clubhouse-furniture` → `src/assets/pixel/room/clubhouse-furniture.png` | 312×158 | RGBA, 1 frame |
+| J04 | Room foreground plate | `room.clubhouse-foreground` → `src/assets/pixel/room/clubhouse-foreground.png` | 312×158 | RGBA, 1 frame |
 | J05 | Pet shadow | `pet.shadow.oval` → `src/assets/pixel/pet/shadow-oval.png` | 40×8 | RGBA, 1 frame |
 | J06 | Body preset sheet | `body.preset-rookie`, `body.preset-veteran` → `src/assets/pixel/pet/body/{preset-rookie,preset-veteran}.png` | 64×64 each | RGBA, 1 frame each |
 | J07 | Body-type overlay sheet | `body.type-compact`, `body.type-tall` → `src/assets/pixel/pet/body/{type-compact,type-tall}.png` | 64×64 each | RGBA, 1 frame each |
@@ -44,8 +44,8 @@ Each row is one built-in ImageGen call. A sheet may contain only the listed, clo
 | J14 | Cap layer | `costume.cap-navy` → `src/assets/pixel/pet/costume/cap-navy.png` | 64×64 | RGBA, 1 frame |
 | J15 | Handheld layer sheet | `costume.handheld-glove`, `costume.handheld-ball` → `src/assets/pixel/pet/costume/{handheld-glove,handheld-ball}.png` | 64×64 each | RGBA, 1 frame each |
 | J16 | Idle animation strip | `effect.pet-idle` → `src/assets/pixel/effects/pet-idle.png` | 32×16 | RGBA, 2 × 16×16 frames |
-| J17 | Training effect strip | `effect.activity-training` → `src/assets/pixel/effects/activity-training.png` | 32×16 | RGBA, 2 × 16×16 frames |
-| J18 | Play effect strip | `effect.activity-play` → `src/assets/pixel/effects/activity-play.png` | 32×16 | RGBA, 2 × 16×16 frames |
+| J17 | Training effect strip | `effect.activity-training` → `src/assets/pixel/effects/activity-training.png` | 48×20 | RGBA, 2 × 24×20 frames |
+| J18 | Play effect strip | `effect.activity-play` → `src/assets/pixel/effects/activity-play.png` | 48×20 | RGBA, 2 × 24×20 frames |
 | J19 | Rest effect strip | `effect.activity-rest` → `src/assets/pixel/effects/activity-rest.png` | 32×16 | RGBA, 2 × 16×16 frames |
 | J20 | Result effect strip | `effect.result-ready` → `src/assets/pixel/effects/result-ready.png` | 84×20 | RGBA, 3 × 28×20 frames |
 | J21 | Drill icon sheet | four `drill.icon-*` IDs → `src/assets/pixel/drills/icon-{bullpen-pitching,tee-batting,fungo-drill,conditioning}.png` | 16×16 each | RGBA, 1 frame each |
@@ -64,7 +64,7 @@ Asset type: Kbogochi production pixel-game <sheet/plate/icon>
 Input images: Image 1 style reference; Image 2 corrected room/human identity reference; Image 3 relevant accepted runtime asset reference.
 Primary request: <only the J-row assets, exact cell order, pose/layer content, and frame count>
 Style/medium: crisp late-1990s handheld pixel art; square pixel clusters; 1-pixel #20233B outline where the layer contract permits; hard two-step shading; no antialiasing, blur, gradient, or subpixel detail.
-Color palette: only #20233B, #4A526D, #FFF6D5, #F4DFB3, #2F4C8A, #6EB6E9, #42A99C, #70B45A, #FFC95A, #F28B4B, #E96168, #8D6AAE, #B96E46, #754534.
+Color palette: only #20233B, #4A526D, #FFF6D5, #F4DFB3, #2F4C8A, #6EB6E9, #42A99C, #70B45A, #FFC95A, #F28B4B, #E96168, #8D6AAE, #B96E46, #754534, #18243D.
 Composition: integer grid; equal cells; exact shared anchors; generous separation; no crop; no overlap between cells.
 Constraints: preserve the human identity lock; no captions, labels, watermark, cast shadow, contact shadow, reflection, extra object, or unrequested frame.
 ```
@@ -104,10 +104,10 @@ Animation/effect strips must have exact frame counts and equal integer cell size
 
 ## Palette, alpha, and room QA
 
-- Runtime visible pixels use only the 14 token colors unless a reviewed exception is recorded.
+- Runtime visible pixels use only the 15 token colors, including `night` (`#18243D`), unless a reviewed exception is recorded.
 - Transparent assets are RGBA with fully transparent corners and no key-color fringe; material/background assets declared opaque contain no alpha-dependent pixels.
 - Dimensions match the manifest exactly. No runtime crop, fractional scaling, smoothing, blur, or source-sheet import is allowed.
-- Separated room plates reconstruct the 320×158 stage in the documented z bands without seams, duplicated furniture, baked-in pet/UI, or occluded hit targets.
+- Separated room plates reconstruct the exact 312×158 stage at logical canvas `(4,36)` in the documented z bands without seams, duplicated furniture, baked-in pet/UI, or occluded hit targets.
 - Test at logical scale 1 and integer 2×/3×. Record the exact build and distinguish browser/development evidence from packaged Windows/macOS evidence.
 - Icons never replace accessible text. State, selection, warning, and low/critical condition information must remain available through text/semantics and not color or motion alone.
 

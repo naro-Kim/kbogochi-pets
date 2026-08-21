@@ -36,6 +36,8 @@ All coordinates are logical pixels in an exact **320 × 288** child. Use integer
 | Standard modal | `24, 28, 272, 232` | Scrim behind; focus is trapped; title, body, primary action, secondary/close action. |
 | Dialog safe body | `36, 54, 248, 154` | Scroll only inside this body; title/actions remain visible. |
 
+Each separated room background/decor/furniture/foreground plate uses the Room stage's exact local size, **312 × 158**, and mounts at canvas `(4, 36)`. Room plates do not use 320 px canvas-width exports, side bleed, or runtime clipping.
+
 The room action rail uses five labelled buttons at `56 × 24` logical pixels, with 8 px internal outer padding and 4 px gaps. A visible focus outline may extend 2 px beyond the visual button while remaining within the canvas safe inset. All other pointer targets are at least `24 × 20` logical pixels; icon-only controls require an accessible name and an adjacent text label in the same dialog/region.
 
 ## Room information architecture

@@ -49,7 +49,7 @@ No selectable sprite may contain opaque pixels below y=56 except a declared stat
 - `hair.short-side-part` and `hair.curly-crop` are cap-safe. `hair.ponytail` remains cap-safe because the tail is drawn behind `costumeSlots.cap`; future tall hair must declare `capCompatible: false` and either offer a cap-safe alternate or hide the incompatible cap option with an explanation.
 - `costumeSlots.cap = costume.cap-none` and `costumeSlots.handheld = costume.handheld-none` are stable persisted IDs that intentionally render no sprite. Do not substitute a random fallback.
 - `bodyPresetId`, `bodyTypeId`, and `colorId` are separate required IDs, but color is a deterministic palette remap, not a second body sprite. Missing/unavailable color uses `color.sunset` as a visible documented fallback and reports the missing ID.
-- A missing required body/feature asset renders `pet.fallback.silhouette` at the same 64 × 64 bounds and labels the missing category in adjacent semantic text. Never render a blank pet.
+- A missing required body/feature asset renders `pet.fallback-silhouette` at the same 64 × 64 bounds and labels the missing category in adjacent semantic text. Never render a blank pet.
 - Costume changes only layers 9–11. It preserves the active activity and never changes condition/ability presentation. When D-10 has an unacknowledged receipt, no appearance layer may be committed until acknowledgement succeeds.
 
 ## State-effect recipes
