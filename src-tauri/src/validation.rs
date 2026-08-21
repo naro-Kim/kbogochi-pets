@@ -27,6 +27,73 @@ const ABILITY_KEYS: [&str; 10] = [
     "speed",
 ];
 const CONDITION_KEYS: [&str; 3] = ["health", "mood", "energy"];
+const PROTOTYPE_VALUE_MIN: i64 = 0;
+const PROTOTYPE_VALUE_MAX: i64 = 100;
+
+// Current-schema allowlists are deliberately data-only boundary metadata. They
+// validate identifiers and versions supplied by the webview without teaching
+// Rust any duration, eligibility, reward, cost, or clamping formula.
+const SCHEMA_V1_BODY_PRESET_IDS: [&str; 2] = ["body.preset-rookie", "body.preset-veteran"];
+const SCHEMA_V1_BODY_TYPE_IDS: [&str; 2] = ["body.type-compact", "body.type-tall"];
+const SCHEMA_V1_COLOR_IDS: [&str; 3] = ["color.sunset", "color.sky", "color.field"];
+const SCHEMA_V1_HAIR_IDS: [&str; 3] = ["hair.short-side-part", "hair.curly-crop", "hair.ponytail"];
+const SCHEMA_V1_FACE_IDS: [&str; 2] = ["face.cheerful", "face.calm"];
+const SCHEMA_V1_EYES_IDS: [&str; 2] = ["eyes.round", "eyes.keen"];
+const SCHEMA_V1_LIPS_IDS: [&str; 2] = ["lips.smile", "lips.neutral"];
+const SCHEMA_V1_JERSEY_IDS: [&str; 2] = ["costume.jersey-home", "costume.jersey-away"];
+const SCHEMA_V1_CAP_IDS: [&str; 2] = ["costume.cap-navy", "costume.cap-none"];
+const SCHEMA_V1_HANDHELD_IDS: [&str; 3] = [
+    "costume.handheld-glove",
+    "costume.handheld-ball",
+    "costume.handheld-none",
+];
+
+#[derive(Clone, Copy)]
+struct ActivityDefinitionV1 {
+    id: &'static str,
+    kind: crate::contract::TimedActivityKind,
+    version: u32,
+    presentation_id: &'static str,
+}
+
+const SCHEMA_V1_ACTIVITY_DEFINITIONS: [ActivityDefinitionV1; 6] = [
+    ActivityDefinitionV1 {
+        id: "bullpen-pitching",
+        kind: crate::contract::TimedActivityKind::Training,
+        version: 1,
+        presentation_id: "result.bullpen",
+    },
+    ActivityDefinitionV1 {
+        id: "tee-batting",
+        kind: crate::contract::TimedActivityKind::Training,
+        version: 1,
+        presentation_id: "result.tee",
+    },
+    ActivityDefinitionV1 {
+        id: "fungo-drill",
+        kind: crate::contract::TimedActivityKind::Training,
+        version: 1,
+        presentation_id: "result.fungo",
+    },
+    ActivityDefinitionV1 {
+        id: "conditioning",
+        kind: crate::contract::TimedActivityKind::Training,
+        version: 1,
+        presentation_id: "result.conditioning",
+    },
+    ActivityDefinitionV1 {
+        id: "care-play",
+        kind: crate::contract::TimedActivityKind::Play,
+        version: 1,
+        presentation_id: "result.play",
+    },
+    ActivityDefinitionV1 {
+        id: "care-rest",
+        kind: crate::contract::TimedActivityKind::Rest,
+        version: 1,
+        presentation_id: "result.rest",
+    },
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ValidationError {
@@ -172,22 +239,14 @@ pub fn validate_game(
     if let Some(pet) = &game.pet {
         validate_stable_id(&pet.id)?;
         validate_pet_name(&pet.name)?;
-        validate_stable_id(&pet.appearance.body_preset_id)?;
-        validate_stable_id(&pet.appearance.body_type_id)?;
-        validate_stable_id(&pet.appearance.color_id)?;
-        validate_stable_id(&pet.appearance.hair_id)?;
-        validate_stable_id(&pet.appearance.face_id)?;
-        validate_stable_id(&pet.appearance.eyes_id)?;
-        validate_stable_id(&pet.appearance.lips_id)?;
-        if pet.appearance.costume_slots.len() > 16 {
-            return Err(ValidationError::Shape);
-        }
-        for (slot, item) in &pet.appearance.costume_slots {
-            validate_stable_id(slot)?;
-            if let Some(item) = item {
-                validate_stable_id(item)?;
-            }
-        }
+        validate_known_id(&pet.appearance.body_preset_id, &SCHEMA_V1_BODY_PRESET_IDS)?;
+        validate_known_id(&pet.appearance.body_type_id, &SCHEMA_V1_BODY_TYPE_IDS)?;
+        validate_known_id(&pet.appearance.color_id, &SCHEMA_V1_COLOR_IDS)?;
+        validate_known_id(&pet.appearance.hair_id, &SCHEMA_V1_HAIR_IDS)?;
+        validate_known_id(&pet.appearance.face_id, &SCHEMA_V1_FACE_IDS)?;
+        validate_known_id(&pet.appearance.eyes_id, &SCHEMA_V1_EYES_IDS)?;
+        validate_known_id(&pet.appearance.lips_id, &SCHEMA_V1_LIPS_IDS)?;
+        validate_costume_slots(&pet.appearance.costume_slots)?;
         for value in [
             pet.conditions.health,
             pet.conditions.mood,
@@ -203,7 +262,7 @@ pub fn validate_game(
             pet.abilities.position_player.throwing,
             pet.abilities.position_player.speed,
         ] {
-            validate_safe_integer(value)?;
+            validate_prototype_value(value)?;
         }
     }
 
@@ -234,8 +293,16 @@ pub fn validate_game(
 
 fn validate_activity(activity: &TimedActivity) -> Result<(), ValidationError> {
     validate_stable_id(&activity.id)?;
-    validate_stable_id(&activity.definition_id)?;
-    if activity.definition_version == 0 || activity.definition_version > i32::MAX as u32 {
+    let Some(definition) = SCHEMA_V1_ACTIVITY_DEFINITIONS
+        .iter()
+        .find(|definition| definition.id == activity.definition_id)
+    else {
+        return Err(ValidationError::Shape);
+    };
+    if definition.kind != activity.kind
+        || definition.version != activity.definition_version
+        || definition.presentation_id != activity.planned_outcome.presentation_id
+    {
         return Err(ValidationError::Shape);
     }
     let started_at = parse_utc(&activity.started_at)?;
@@ -248,7 +315,15 @@ fn validate_activity(activity: &TimedActivity) -> Result<(), ValidationError> {
 
 fn validate_receipt(receipt: &CompletionReceipt) -> Result<(), ValidationError> {
     validate_stable_id(&receipt.activity_id)?;
-    validate_stable_id(&receipt.definition_id)?;
+    let Some(definition) = SCHEMA_V1_ACTIVITY_DEFINITIONS
+        .iter()
+        .find(|definition| definition.id == receipt.definition_id)
+    else {
+        return Err(ValidationError::Shape);
+    };
+    if definition.presentation_id != receipt.outcome.requested.presentation_id {
+        return Err(ValidationError::Shape);
+    }
     let resolved_at = parse_utc(&receipt.resolved_at)?;
     if let Some(acknowledged_at) = &receipt.acknowledged_at {
         if parse_utc(acknowledged_at)? < resolved_at {
@@ -323,6 +398,43 @@ fn validate_presentation_id(value: &str) -> Result<(), ValidationError> {
     }
 }
 
+fn validate_known_id(value: &str, known: &[&str]) -> Result<(), ValidationError> {
+    validate_stable_id(value)?;
+    if known.contains(&value) {
+        Ok(())
+    } else {
+        Err(ValidationError::Shape)
+    }
+}
+
+fn validate_costume_slots(
+    slots: &std::collections::BTreeMap<String, Option<String>>,
+) -> Result<(), ValidationError> {
+    if slots.len() > 3 {
+        return Err(ValidationError::Shape);
+    }
+    for (slot, item) in slots {
+        let known = match slot.as_str() {
+            "jersey" => &SCHEMA_V1_JERSEY_IDS[..],
+            "cap" => &SCHEMA_V1_CAP_IDS[..],
+            "handheld" => &SCHEMA_V1_HANDHELD_IDS[..],
+            _ => return Err(ValidationError::Shape),
+        };
+        if let Some(item) = item {
+            validate_known_id(item, known)?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_prototype_value(value: i64) -> Result<(), ValidationError> {
+    if (PROTOTYPE_VALUE_MIN..=PROTOTYPE_VALUE_MAX).contains(&value) {
+        Ok(())
+    } else {
+        Err(ValidationError::Shape)
+    }
+}
+
 fn validate_pet_name(value: &str) -> Result<(), ValidationError> {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     let pattern =
@@ -389,6 +501,18 @@ pub fn entry_is_required_pinned(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
+    use std::fs;
+    use std::path::Path;
+
+    fn valid_fixture(name: &str) -> SaveEnvelope {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .join("docs/contracts/save/fixtures/v1/valid")
+            .join(name);
+        decode_save(&fs::read(path).unwrap()).unwrap()
+    }
 
     #[test]
     fn depth_scanner_ignores_delimiters_inside_strings() {
@@ -408,5 +532,117 @@ mod tests {
     fn size_guard_runs_before_json_parsing() {
         let oversized = vec![b' '; MAX_SAVE_BYTES + 1];
         assert_eq!(validate_preparse(&oversized), Err(ValidationError::Size));
+    }
+
+    #[test]
+    fn current_schema_accepts_only_manifest_ids_and_prototype_values() {
+        let valid = valid_fixture("bounds-min.json");
+        assert!(validate_envelope(&valid).is_ok());
+
+        let mut unknown_base = valid.clone();
+        unknown_base.game.pet.as_mut().unwrap().appearance.color_id = "color.unknown".into();
+        assert_eq!(
+            validate_envelope(&unknown_base),
+            Err(ValidationError::Shape)
+        );
+
+        let mut unknown_slot = valid.clone();
+        unknown_slot
+            .game
+            .pet
+            .as_mut()
+            .unwrap()
+            .appearance
+            .costume_slots
+            .insert("mask".into(), None);
+        assert_eq!(
+            validate_envelope(&unknown_slot),
+            Err(ValidationError::Shape)
+        );
+
+        for invalid_value in [-1, 101] {
+            let mut out_of_bounds = valid.clone();
+            out_of_bounds.game.pet.as_mut().unwrap().conditions.health = invalid_value;
+            assert_eq!(
+                validate_envelope(&out_of_bounds),
+                Err(ValidationError::Shape)
+            );
+        }
+    }
+
+    #[test]
+    fn current_schema_accepts_only_versioned_activity_and_presentation_ids() {
+        let valid = valid_fixture("bounds-min.json");
+        let activity = TimedActivity {
+            id: "activity-1".into(),
+            kind: crate::contract::TimedActivityKind::Training,
+            definition_id: "tee-batting".into(),
+            definition_version: 1,
+            started_at: "2030-01-01T00:00:00.000Z".into(),
+            completes_at: "2030-01-01T00:00:30.000Z".into(),
+            planned_outcome: ActivityOutcome {
+                ability_deltas: BTreeMap::new(),
+                condition_deltas: BTreeMap::new(),
+                presentation_id: "result.tee".into(),
+            },
+        };
+
+        let mut accepted = valid.clone();
+        accepted.game.active_activity = Some(activity.clone());
+        assert!(validate_envelope(&accepted).is_ok());
+
+        let mut wrong_version = accepted.clone();
+        wrong_version
+            .game
+            .active_activity
+            .as_mut()
+            .unwrap()
+            .definition_version = 2;
+        assert_eq!(
+            validate_envelope(&wrong_version),
+            Err(ValidationError::Shape)
+        );
+
+        let mut wrong_kind = accepted.clone();
+        wrong_kind.game.active_activity.as_mut().unwrap().kind =
+            crate::contract::TimedActivityKind::Rest;
+        assert_eq!(validate_envelope(&wrong_kind), Err(ValidationError::Shape));
+
+        let mut unknown_definition = accepted.clone();
+        unknown_definition
+            .game
+            .active_activity
+            .as_mut()
+            .unwrap()
+            .definition_id = "unknown-training".into();
+        assert_eq!(
+            validate_envelope(&unknown_definition),
+            Err(ValidationError::Shape)
+        );
+
+        let mut unknown_presentation = accepted;
+        unknown_presentation
+            .game
+            .active_activity
+            .as_mut()
+            .unwrap()
+            .planned_outcome
+            .presentation_id = "result.unknown".into();
+        assert_eq!(
+            validate_envelope(&unknown_presentation),
+            Err(ValidationError::Shape)
+        );
+
+        let receipt = valid_fixture("capped-outcome.json");
+        assert!(validate_envelope(&receipt).is_ok());
+        let mut receipt_with_unknown_presentation = receipt;
+        receipt_with_unknown_presentation.game.completion_receipts[0]
+            .outcome
+            .requested
+            .presentation_id = "result.unknown".into();
+        assert_eq!(
+            validate_envelope(&receipt_with_unknown_presentation),
+            Err(ValidationError::Shape)
+        );
     }
 }

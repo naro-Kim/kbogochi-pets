@@ -17,13 +17,13 @@ mkdirSync(preparseRoot, { recursive: true });
 mkdirSync(scenarioRoot, { recursive: true });
 
 const appearance = {
-  bodyPresetId: "body-rookie",
-  bodyTypeId: "body-type-a",
-  colorId: "palette-home",
-  hairId: "hair-short-01",
-  faceId: "face-round-01",
-  eyesId: "eyes-bright-01",
-  lipsId: "lips-smile-01",
+  bodyPresetId: "body.preset-rookie",
+  bodyTypeId: "body.type-compact",
+  colorId: "color.sunset",
+  hairId: "hair.short-side-part",
+  faceId: "face.cheerful",
+  eyesId: "eyes.round",
+  lipsId: "lips.smile",
   costumeSlots: {}
 };
 
@@ -81,7 +81,7 @@ const outcomeKeys = [
   "energy"
 ];
 
-const appliedOutcome = (presentationId = "result.fixture.v1") => ({
+const appliedOutcome = (presentationId = "result.tee") => ({
   requested: {
     abilityDeltas: { contact: 1 },
     conditionDeltas: { energy: -1 },
@@ -231,8 +231,8 @@ const presentation128 = "p".repeat(128);
 const presentation129 = "p".repeat(129);
 assert.equal(presentation128.length, 128);
 assert.equal(presentation129.length, 129);
-writeJson(validRoot, "presentation-id-128.json", withPresentationId(presentation128));
-record("valid/presentation-id-128.json", "accept", "accept", "accept", "D-08 exact presentation-ID maximum");
+writeJson(invalidRoot, "presentation-id-128-unknown.json", withPresentationId(presentation128));
+record("invalid/presentation-id-128-unknown.json", "accept", "accept", "reject", "D-08 exact presentation-ID maximum passes shape validation but is rejected by the schema-v1 catalog allowlist");
 writeJson(invalidRoot, "presentation-id-129.json", withPresentationId(presentation129));
 record("invalid/presentation-id-129.json", "accept", "reject", "reject", "D-08 presentation-ID maximum plus one");
 writeJson(invalidRoot, "presentation-id-uppercase.json", withPresentationId("Result.fixture.v1"));

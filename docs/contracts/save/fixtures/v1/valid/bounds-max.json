@@ -9,30 +9,17 @@
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "name": "abcdefghijklmnopqrst",
       "appearance": {
-        "bodyPresetId": "body-rookie",
-        "bodyTypeId": "body-type-a",
-        "colorId": "palette-home",
-        "hairId": "hair-short-01",
-        "faceId": "face-round-01",
-        "eyesId": "eyes-bright-01",
-        "lipsId": "lips-smile-01",
+        "bodyPresetId": "body.preset-rookie",
+        "bodyTypeId": "body.type-compact",
+        "colorId": "color.sunset",
+        "hairId": "hair.short-side-part",
+        "faceId": "face.cheerful",
+        "eyesId": "eyes.round",
+        "lipsId": "lips.smile",
         "costumeSlots": {
-          "slot-01": null,
-          "slot-02": null,
-          "slot-03": null,
-          "slot-04": null,
-          "slot-05": null,
-          "slot-06": null,
-          "slot-07": null,
-          "slot-08": null,
-          "slot-09": null,
-          "slot-10": null,
-          "slot-11": null,
-          "slot-12": null,
-          "slot-13": null,
-          "slot-14": null,
-          "slot-15": null,
-          "slot-16": null
+          "jersey": "costume.jersey-home",
+          "cap": "costume.cap-navy",
+          "handheld": "costume.handheld-glove"
         }
       },
       "conditions": { "health": 100, "mood": 100, "energy": 100 },
@@ -62,7 +49,7 @@
               "speed": 1
             },
             "conditionDeltas": { "health": 1, "mood": 1, "energy": 1 },
-            "presentationId": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+            "presentationId": "result.conditioning"
           },
           "appliedAbilityDeltas": {
             "velocity": 0,

@@ -20,8 +20,8 @@ Every `.json` file in this directory must parse as JSON, including files under `
 | Fixture | Expected result | Purpose |
 |---|---|---|
 | `save/fixtures/v1/valid/capped-outcome.json` | accept | Authoritative receipt includes `definitionId`; requested contact/energy deltas differ from effective deltas; both keys are capped. Uses fixture-only `0..100` bounds, not release balance. |
-| `save/fixtures/v1/valid/bounds-min.json` | accept | One-character IDs/name, empty bounded collections, and normalized UTC without fractional seconds. |
-| `save/fixtures/v1/valid/bounds-max.json` | accept | 64-character stable ID, 20-character name, 16 costume slots, 128-character presentation ID, and 13 unique capped keys. |
+| `save/fixtures/v1/valid/bounds-min.json` | accept | One-character entity ID/name, current manifest IDs, empty bounded collections, prototype value minimum, and normalized UTC without fractional seconds. |
+| `save/fixtures/v1/valid/bounds-max.json` | accept | 64-character entity ID, 20-character name, all three current manifest costume slots, prototype value maximum, and 13 unique capped keys. Generic schema-only string/cardinality maxima remain covered by the generated boundary corpus, where current catalog/manifest membership is evaluated separately. |
 | `save/fixtures/v1/valid/ledger-horizon.json` | accept | Explicit retry floor after older record eviction. |
 | `save/fixtures/v1/invalid/name-empty.json` | reject | D-08 minimum name bound. |
 | `save/fixtures/v1/invalid/id-over-64.json` | reject | D-08 stable-ID maximum. |
@@ -51,7 +51,7 @@ The corpus includes:
 
 - NFC-plus-trim normalization, all three allowed internal separators, and leading/trailing/repeated separator rejection;
 - names at 20/21 graphemes and 80/81 UTF-8 bytes, plus separate line-break, control, bidi-control, and invisible-format cases;
-- presentation IDs at 128/129 characters plus uppercase and slash unsafe-alphabet cases;
+- presentation IDs at 128/129 characters plus uppercase and slash unsafe-alphabet cases; the 128-character safe-alphabet probe passes schema shape but is runtime-invalid because it is not in the current catalog allowlist;
 - save payloads at 1 MiB minus one, exactly 1 MiB, and 1 MiB plus one;
 - parser depth 16/17 under the documented root-inclusive convention;
 - malformed UTC, missing-offset UTC, and acknowledged-before-resolved ordering;
@@ -65,7 +65,8 @@ The corpus includes:
 | NFC/trim input | not applicable | normalize to `Café`, then accept and persist only the canonical value |
 | One internal ASCII space, hyphen, or apostrophe | accept | accept |
 | Leading/trailing separator; repeated space/hyphen/apostrophe | accept | reject, no mutation |
-| Name 20 graphemes; name 80 bytes; presentation ID 128; receipts 20; ledger 64; capped keys 13 | accept | accept |
+| Name 20 graphemes; name 80 bytes; receipts 20; ledger 64; capped keys 13 | accept | accept |
+| Presentation ID 128 with safe alphabet but absent from the current catalog | accept | schema accepts; runtime rejects unknown catalog ID |
 | Name 21 graphemes; name 81 bytes; line break/control/bidi/invisible format; presentation ID 129/unsafe alphabet; receipts 21; ledger 65; capped keys 14; unknown outcome/capped key | accept | reject, no mutation |
 | Malformed or missing-offset UTC | accept bytes/JSON | schema reject, no mutation |
 | `acknowledgedAt < resolvedAt` | accept | schema accepts shape; runtime rejects order, no mutation |

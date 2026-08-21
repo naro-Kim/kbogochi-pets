@@ -19,14 +19,14 @@
             "id": "pet-001",
             "name": "Rookie",
             "appearance": {
-              "bodyPresetId": "body-rookie",
-              "bodyTypeId": "body-type-a",
-              "colorId": "palette-home",
-              "hairId": "hair-short-01",
-              "faceId": "face-round-01",
-              "eyesId": "eyes-bright-01",
-              "lipsId": "lips-smile-01",
-              "costumeSlots": { "uniform": "uniform-home-01", "cap": "cap-home-01" }
+              "bodyPresetId": "body.preset-rookie",
+              "bodyTypeId": "body.type-compact",
+              "colorId": "color.sunset",
+              "hairId": "hair.short-side-part",
+              "faceId": "face.cheerful",
+              "eyesId": "eyes.round",
+              "lipsId": "lips.smile",
+              "costumeSlots": { "jersey": "costume.jersey-home", "cap": "costume.cap-navy" }
             },
             "conditions": { "health": 80, "mood": 72, "energy": 0 },
             "abilities": {
@@ -44,7 +44,7 @@
                 "requested": {
                   "abilityDeltas": { "contact": 5, "power": 2 },
                   "conditionDeltas": { "energy": -12 },
-                  "presentationId": "result.tee-batting.complete"
+                  "presentationId": "result.tee"
                 },
                 "appliedAbilityDeltas": { "contact": 2, "power": 2 },
                 "appliedConditionDeltas": { "energy": -5 },
@@ -58,7 +58,7 @@
           "requested": {
             "abilityDeltas": { "contact": 5, "power": 2 },
             "conditionDeltas": { "energy": -12 },
-            "presentationId": "result.tee-batting.complete"
+            "presentationId": "result.tee"
           },
           "appliedAbilityDeltas": { "contact": 2, "power": 2 },
           "appliedConditionDeltas": { "energy": -5 },
@@ -72,14 +72,14 @@
       "id": "pet-001",
       "name": "Rookie",
       "appearance": {
-        "bodyPresetId": "body-rookie",
-        "bodyTypeId": "body-type-a",
-        "colorId": "palette-home",
-        "hairId": "hair-short-01",
-        "faceId": "face-round-01",
-        "eyesId": "eyes-bright-01",
-        "lipsId": "lips-smile-01",
-        "costumeSlots": { "uniform": "uniform-home-01", "cap": "cap-home-01" }
+        "bodyPresetId": "body.preset-rookie",
+        "bodyTypeId": "body.type-compact",
+        "colorId": "color.sunset",
+        "hairId": "hair.short-side-part",
+        "faceId": "face.cheerful",
+        "eyesId": "eyes.round",
+        "lipsId": "lips.smile",
+        "costumeSlots": { "jersey": "costume.jersey-home", "cap": "costume.cap-navy" }
       },
       "conditions": { "health": 80, "mood": 72, "energy": 0 },
       "abilities": {
@@ -97,7 +97,7 @@
           "requested": {
             "abilityDeltas": { "contact": 5, "power": 2 },
             "conditionDeltas": { "energy": -12 },
-            "presentationId": "result.tee-batting.complete"
+            "presentationId": "result.tee"
           },
           "appliedAbilityDeltas": { "contact": 2, "power": 2 },
           "appliedConditionDeltas": { "energy": -5 },

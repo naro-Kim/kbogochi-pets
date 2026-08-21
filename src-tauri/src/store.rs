@@ -147,7 +147,11 @@ impl SaveStore {
             Err(_) => return invalid_payload(),
         };
 
-        let current = match self.load_current(true) {
+        // Candidate selection must remain read-only until the request has
+        // passed every failure-producing validation. A successful commit will
+        // replace the primary with the selected authoritative state plus the
+        // new transition in one atomic write.
+        let current = match self.load_current(false) {
             Ok(CurrentSave::Ready(snapshot)) | Ok(CurrentSave::Recovered(snapshot, _)) => snapshot,
             Ok(CurrentSave::Missing) => self.empty_envelope(),
             Ok(CurrentSave::Corrupt(_)) | Ok(CurrentSave::IncompatibleNewer(_)) => {
@@ -236,9 +240,10 @@ impl SaveStore {
                 &proposed_game,
             );
         }
-        if make_ledger_room(&mut ledger).is_err() {
-            return capacity_error(CapacityResource::CommitLedger);
-        }
+        let evicted_through_revision = match make_ledger_room(&mut ledger) {
+            Ok(revision) => revision,
+            Err(()) => return capacity_error(CapacityResource::CommitLedger),
+        };
         let new_entry = CommitLedgerEntry {
             transition_id: request.transition_id,
             kind: request.kind,
@@ -256,11 +261,12 @@ impl SaveStore {
                 &proposed_game,
             );
         }
-        let ledger_floor_revision = ledger
-            .iter()
-            .map(|entry| entry.revision)
-            .min()
-            .unwrap_or(revision);
+        // The retry cutoff records eviction history, not the minimum retained
+        // revision. Pinned records may legitimately survive below this floor.
+        let ledger_floor_revision = evicted_through_revision
+            .map_or(current.ledger_floor_revision, |evicted_revision| {
+                current.ledger_floor_revision.max(evicted_revision)
+            });
 
         let envelope = SaveEnvelope {
             schema_version: SCHEMA_VERSION,
@@ -876,7 +882,8 @@ fn oldest_acknowledged(
         })
 }
 
-fn make_ledger_room(ledger: &mut Vec<CommitLedgerEntry>) -> Result<(), ()> {
+fn make_ledger_room(ledger: &mut Vec<CommitLedgerEntry>) -> Result<Option<u64>, ()> {
+    let mut evicted_through_revision = None;
     while ledger.len() >= MAX_LEDGER_ENTRIES {
         let candidate = ledger
             .iter()
@@ -889,9 +896,14 @@ fn make_ledger_room(ledger: &mut Vec<CommitLedgerEntry>) -> Result<(), ()> {
             })
             .map(|(index, _)| index)
             .ok_or(())?;
-        ledger.remove(candidate);
+        let evicted = ledger.remove(candidate);
+        evicted_through_revision = Some(
+            evicted_through_revision.map_or(evicted.revision, |revision: u64| {
+                revision.max(evicted.revision)
+            }),
+        );
     }
-    Ok(())
+    Ok(evicted_through_revision)
 }
 
 fn subject_activity_id(request: &CommitTransitionRequest, proposed: &GameState) -> Option<String> {
@@ -983,6 +995,7 @@ fn sync_directory(_path: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::{BTreeMap, HashMap};
     use std::sync::Mutex;
 
     struct FixedClock(Mutex<DateTime<Utc>>);
@@ -1004,6 +1017,60 @@ mod tests {
             directory.to_path_buf(),
             Arc::new(FixedClock::at("2030-01-01T00:00:00.000Z")),
         )
+    }
+
+    fn fixture(name: &str) -> SaveEnvelope {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .join("docs/contracts/save/fixtures/v1/valid")
+            .join(name);
+        decode_save(&fs::read(path).unwrap()).unwrap()
+    }
+
+    fn precondition(
+        pet_id: Option<&str>,
+        active_activity_id: Option<&str>,
+        receipt_activity_id: Option<&str>,
+    ) -> crate::contract::StructuralPrecondition {
+        crate::contract::StructuralPrecondition {
+            pet_id: pet_id.map(str::to_owned),
+            active_activity_id: active_activity_id.map(str::to_owned),
+            receipt_activity_id: receipt_activity_id.map(str::to_owned),
+        }
+    }
+
+    fn disk_bytes(directory: &Path) -> HashMap<&'static str, Option<Vec<u8>>> {
+        [PRIMARY_FILE, TEMPORARY_FILE, BACKUP_FILE, QUARANTINE_FILE]
+            .into_iter()
+            .map(|name| {
+                let bytes = fs::read(directory.join(name)).ok();
+                (name, bytes)
+            })
+            .collect()
+    }
+
+    fn failed_recovery_commit(
+        recovery_file: &str,
+        recovered: &SaveEnvelope,
+        request: CommitTransitionRequest,
+    ) -> CommitTransitionResponse {
+        let directory = tempfile::tempdir().unwrap();
+        let primary = store(directory.path()).empty_envelope();
+        fs::write(
+            directory.path().join(PRIMARY_FILE),
+            validate_serialized_save(&primary).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            directory.path().join(recovery_file),
+            validate_serialized_save(recovered).unwrap(),
+        )
+        .unwrap();
+        let before = disk_bytes(directory.path());
+        let response = store(directory.path()).commit(request);
+        assert_eq!(disk_bytes(directory.path()), before);
+        response
     }
 
     #[test]
@@ -1190,7 +1257,7 @@ mod tests {
         };
 
         let mut appearance_update = revision_one.game.clone();
-        appearance_update.pet.as_mut().unwrap().appearance.color_id = "new-color".to_owned();
+        appearance_update.pet.as_mut().unwrap().appearance.color_id = "color.sky".to_owned();
         let update = CommitTransitionRequest {
             contract_version: CONTRACT_VERSION,
             command: "commit_transition".to_owned(),
@@ -1210,7 +1277,7 @@ mod tests {
         ));
 
         let mut stale_game = revision_one.game;
-        stale_game.pet.as_mut().unwrap().appearance.hair_id = "new-hair".to_owned();
+        stale_game.pet.as_mut().unwrap().appearance.hair_id = "hair.curly-crop".to_owned();
         let stale = CommitTransitionRequest {
             contract_version: CONTRACT_VERSION,
             command: "commit_transition".to_owned(),
@@ -1228,5 +1295,308 @@ mod tests {
             save_store.commit(stale),
             CommitTransitionResponse::RevisionConflict { .. }
         ));
+    }
+
+    #[test]
+    fn failed_commits_do_not_promote_or_rewrite_recovery_candidates() {
+        for recovery_file in [TEMPORARY_FILE, BACKUP_FILE] {
+            let mut conflict = fixture("bounds-min.json");
+            conflict.revision = 2;
+            let conflict_request = CommitTransitionRequest {
+                contract_version: CONTRACT_VERSION,
+                command: "commit_transition".into(),
+                expected_revision: 1,
+                transition_id: format!("conflict-{recovery_file}"),
+                kind: TransitionKind::UpdateAppearance,
+                precondition: precondition(
+                    conflict.game.pet.as_ref().map(|pet| pet.id.as_str()),
+                    None,
+                    None,
+                ),
+                proposed_game: conflict.game.clone(),
+            };
+            assert!(matches!(
+                failed_recovery_commit(recovery_file, &conflict, conflict_request),
+                CommitTransitionResponse::RevisionConflict { .. }
+            ));
+
+            let pending = fixture("capped-outcome.json");
+            let pending_request = CommitTransitionRequest {
+                contract_version: CONTRACT_VERSION,
+                command: "commit_transition".into(),
+                expected_revision: pending.revision,
+                transition_id: format!("pending-{recovery_file}"),
+                kind: TransitionKind::UpdateAppearance,
+                precondition: precondition(
+                    pending.game.pet.as_ref().map(|pet| pet.id.as_str()),
+                    None,
+                    None,
+                ),
+                proposed_game: pending.game.clone(),
+            };
+            assert!(matches!(
+                failed_recovery_commit(recovery_file, &pending, pending_request),
+                CommitTransitionResponse::PreconditionFailed {
+                    reason: PreconditionFailureReason::CompletionReceiptPending,
+                    ..
+                }
+            ));
+
+            let horizon = fixture("ledger-horizon.json");
+            let horizon_request = CommitTransitionRequest {
+                contract_version: CONTRACT_VERSION,
+                command: "commit_transition".into(),
+                expected_revision: 7,
+                transition_id: format!("expired-{recovery_file}"),
+                kind: TransitionKind::CreatePet,
+                precondition: precondition(None, None, None),
+                proposed_game: fixture("bounds-min.json").game,
+            };
+            assert!(matches!(
+                failed_recovery_commit(recovery_file, &horizon, horizon_request),
+                CommitTransitionResponse::RetryHorizonExceeded { .. }
+            ));
+
+            let mut shape = fixture("bounds-min.json");
+            shape.revision = 2;
+            let shape_request = CommitTransitionRequest {
+                contract_version: CONTRACT_VERSION,
+                command: "commit_transition".into(),
+                expected_revision: shape.revision,
+                transition_id: format!("shape-{recovery_file}"),
+                kind: TransitionKind::UpdateAppearance,
+                precondition: precondition(
+                    shape.game.pet.as_ref().map(|pet| pet.id.as_str()),
+                    None,
+                    None,
+                ),
+                proposed_game: shape.game.clone(),
+            };
+            assert!(matches!(
+                failed_recovery_commit(recovery_file, &shape, shape_request),
+                CommitTransitionResponse::PreconditionFailed {
+                    reason: PreconditionFailureReason::TransitionShapeMismatch,
+                    ..
+                }
+            ));
+        }
+    }
+
+    #[test]
+    fn pinned_revision_one_survives_while_evicted_revision_two_advances_retry_horizon() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut envelope = fixture("bounds-min.json");
+        let activity = crate::contract::TimedActivity {
+            id: "activity-pinned".into(),
+            kind: crate::contract::TimedActivityKind::Training,
+            definition_id: "tee-batting".into(),
+            definition_version: 1,
+            started_at: "2030-01-01T00:00:00.000Z".into(),
+            completes_at: "2030-01-01T00:00:30.000Z".into(),
+            planned_outcome: crate::contract::ActivityOutcome {
+                ability_deltas: BTreeMap::new(),
+                condition_deltas: BTreeMap::new(),
+                presentation_id: "result.tee".into(),
+            },
+        };
+        envelope.game.active_activity = Some(activity);
+        envelope.revision = 64;
+        envelope.ledger_floor_revision = 0;
+        envelope.commit_ledger = (1..=64)
+            .map(|revision| CommitLedgerEntry {
+                transition_id: format!("transition-{revision:02}"),
+                kind: if revision == 1 {
+                    TransitionKind::StartActivity
+                } else {
+                    TransitionKind::ApplyImmediateCare
+                },
+                revision,
+                subject_activity_id: (revision == 1).then(|| "activity-pinned".into()),
+                pinned: revision == 1,
+                request_digest: format!("{revision:064x}"),
+                committed: CommittedTransitionResult {
+                    revision,
+                    written_at: "2030-01-01T00:00:00.000Z".into(),
+                    game: envelope.game.clone(),
+                    outcome: None,
+                },
+            })
+            .collect();
+        fs::write(
+            directory.path().join(PRIMARY_FILE),
+            validate_serialized_save(&envelope).unwrap(),
+        )
+        .unwrap();
+
+        let mut proposed_game = envelope.game.clone();
+        proposed_game.pet.as_mut().unwrap().appearance.color_id = "color.sky".into();
+        let append = CommitTransitionRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "commit_transition".into(),
+            expected_revision: 64,
+            transition_id: "transition-65".into(),
+            kind: TransitionKind::UpdateAppearance,
+            precondition: precondition(Some("p"), Some("activity-pinned"), None),
+            proposed_game,
+        };
+        let mut save_store = store(directory.path());
+        let snapshot = match save_store.commit(append) {
+            CommitTransitionResponse::Committed { snapshot, .. } => snapshot,
+            other => panic!("unexpected append response: {other:?}"),
+        };
+        assert_eq!(snapshot.ledger_floor_revision, 2);
+        assert!(snapshot
+            .commit_ledger
+            .iter()
+            .any(|entry| entry.revision == 1 && entry.pinned));
+        assert!(!snapshot
+            .commit_ledger
+            .iter()
+            .any(|entry| entry.revision == 2));
+
+        let bytes_before_retry = disk_bytes(directory.path());
+        let retry_evicted_revision_two = CommitTransitionRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "commit_transition".into(),
+            expected_revision: 1,
+            transition_id: "transition-02".into(),
+            kind: TransitionKind::ApplyImmediateCare,
+            precondition: precondition(Some("p"), Some("activity-pinned"), None),
+            proposed_game: snapshot.game,
+        };
+        assert!(matches!(
+            save_store.commit(retry_evicted_revision_two),
+            CommitTransitionResponse::RetryHorizonExceeded {
+                ledger_floor_revision: 2,
+                ..
+            }
+        ));
+        assert_eq!(disk_bytes(directory.path()), bytes_before_retry);
+    }
+
+    #[test]
+    fn native_resolve_acknowledge_and_immediate_care_shapes_are_focused() {
+        let base = fixture("bounds-min.json");
+        let activity = crate::contract::TimedActivity {
+            id: "activity-shape".into(),
+            kind: crate::contract::TimedActivityKind::Training,
+            definition_id: "tee-batting".into(),
+            definition_version: 1,
+            started_at: "2029-12-31T23:59:00.000Z".into(),
+            completes_at: "2030-01-01T00:00:00.000Z".into(),
+            planned_outcome: crate::contract::ActivityOutcome {
+                ability_deltas: BTreeMap::from([("contact".into(), 1)]),
+                condition_deltas: BTreeMap::from([("energy".into(), -1)]),
+                presentation_id: "result.tee".into(),
+            },
+        };
+        let mut current = base.game.clone();
+        current.active_activity = Some(activity.clone());
+        let receipt = crate::contract::CompletionReceipt {
+            activity_id: activity.id.clone(),
+            definition_id: activity.definition_id.clone(),
+            resolved_at: "2030-01-01T00:00:00.000Z".into(),
+            outcome: AppliedOutcome {
+                requested: activity.planned_outcome.clone(),
+                applied_ability_deltas: BTreeMap::new(),
+                applied_condition_deltas: BTreeMap::new(),
+                capped_keys: Vec::new(),
+            },
+            acknowledged_at: None,
+        };
+        let mut resolved = current.clone();
+        resolved.active_activity = None;
+        resolved.completion_receipts.push(receipt.clone());
+        let resolve_request = CommitTransitionRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "commit_transition".into(),
+            expected_revision: 0,
+            transition_id: "resolve-shape".into(),
+            kind: TransitionKind::ResolveActivity,
+            precondition: precondition(Some("p"), Some("activity-shape"), Some("activity-shape")),
+            proposed_game: resolved.clone(),
+        };
+        assert_eq!(
+            validate_transition_shape(
+                &current,
+                &resolve_request,
+                parse_utc("2030-01-01T00:00:00.000Z").unwrap()
+            ),
+            Ok(Some(receipt.outcome.clone()))
+        );
+
+        let mut acknowledged = resolved.clone();
+        acknowledged.completion_receipts[0].acknowledged_at =
+            Some("2030-01-01T00:00:01.000Z".into());
+        let acknowledge_request = CommitTransitionRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "commit_transition".into(),
+            expected_revision: 0,
+            transition_id: "ack-shape".into(),
+            kind: TransitionKind::AcknowledgeCompletion,
+            precondition: precondition(Some("p"), None, Some("activity-shape")),
+            proposed_game: acknowledged,
+        };
+        assert_eq!(
+            validate_transition_shape(
+                &resolved,
+                &acknowledge_request,
+                parse_utc("2030-01-01T00:00:01.000Z").unwrap()
+            ),
+            Ok(None)
+        );
+
+        let mut cared = base.game.clone();
+        cared.pet.as_mut().unwrap().conditions.health = 1;
+        let immediate_request = CommitTransitionRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "commit_transition".into(),
+            expected_revision: 0,
+            transition_id: "care-shape".into(),
+            kind: TransitionKind::ApplyImmediateCare,
+            precondition: precondition(Some("p"), None, None),
+            proposed_game: cared.clone(),
+        };
+        assert_eq!(
+            validate_transition_shape(
+                &base.game,
+                &immediate_request,
+                parse_utc("2030-01-01T00:00:00.000Z").unwrap()
+            ),
+            Ok(None)
+        );
+        cared.pet.as_mut().unwrap().abilities.pitching.velocity = 1;
+        let invalid_care = CommitTransitionRequest {
+            proposed_game: cared,
+            ..immediate_request
+        };
+        assert_eq!(
+            validate_transition_shape(
+                &base.game,
+                &invalid_care,
+                parse_utc("2030-01-01T00:00:00.000Z").unwrap()
+            ),
+            Err(PreconditionFailureReason::TransitionShapeMismatch)
+        );
+    }
+
+    #[test]
+    fn receipt_retention_evicts_oldest_acknowledged_at_twenty_one() {
+        let mut game = fixture("bounds-min.json").game;
+        let template = fixture("capped-outcome.json").game.completion_receipts[0].clone();
+        game.completion_receipts = (0..=20)
+            .map(|index| crate::contract::CompletionReceipt {
+                activity_id: format!("activity-{index:02}"),
+                resolved_at: format!("2030-01-01T00:00:{index:02}.000Z"),
+                acknowledged_at: Some("2030-01-01T00:01:00.000Z".into()),
+                ..template.clone()
+            })
+            .collect();
+        assert_eq!(prune_receipts(&mut game), Ok(()));
+        assert_eq!(game.completion_receipts.len(), MAX_RECEIPTS);
+        assert!(!game
+            .completion_receipts
+            .iter()
+            .any(|receipt| receipt.activity_id == "activity-00"));
     }
 }
