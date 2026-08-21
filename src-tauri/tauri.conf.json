@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kbogochi Pets (Development)",
+  "version": "0.1.0",
+  "identifier": "com.kbogochi.pets.development",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Kbogochi Pets — Development Prototype",
+        "width": 640,
+        "height": 576,
+        "minWidth": 320,
+        "minHeight": 288,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "capabilities": ["main"],
+      "csp": "default-src 'self'; img-src 'self' asset: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.png"],
+    "category": "Game",
+    "shortDescription": "Unsigned development prototype for Kbogochi Pets.",
+    "longDescription": "Local-first Kbogochi Pets desktop prototype. Development and unsigned; not a public release candidate.",
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "hardenedRuntime": false,
+      "signingIdentity": null
+    },
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": null
+    }
+  }
+}

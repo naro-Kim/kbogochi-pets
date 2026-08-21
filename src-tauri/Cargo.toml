@@ -1,0 +1,28 @@
+[package]
+name = "kbogochi-pets"
+version = "0.1.0"
+description = "Kbogochi Pets unsigned development prototype"
+authors = ["Kbogochi Pets contributors"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "kbogochi_pets_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Main-window access to the three reviewed local-save commands only.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-load-save",
+    "allow-commit-transition",
+    "allow-reset-save",
+    "core:event:allow-listen"
+  ]
+}

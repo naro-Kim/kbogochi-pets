@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-commit-transition"
+description = "Enables the commit_transition command without any pre-configured scope."
+commands.allow = ["commit_transition"]
+
+[[permission]]
+identifier = "deny-commit-transition"
+description = "Denies the commit_transition command without any pre-configured scope."
+commands.deny = ["commit_transition"]
