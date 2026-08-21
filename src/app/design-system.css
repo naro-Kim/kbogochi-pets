@@ -166,6 +166,10 @@ input:focus-visible {
   font-size: 5px;
 }
 
+.status-badge:has(.status-icon)::before {
+  display: none;
+}
+
 .status-badge[data-tone="active"] {
   background: var(--color-orange);
 }
@@ -182,7 +186,7 @@ input:focus-visible {
 .condition-meter {
   --meter-color: var(--color-teal);
   display: grid;
-  grid-template-columns: 10px 39px 1fr 20px;
+  grid-template-columns: 16px 33px 1fr 18px;
   align-items: center;
   gap: 3px;
   min-width: 0;
@@ -215,9 +219,11 @@ input:focus-visible {
 }
 
 .condition-meter__icon {
-  font-size: 8px;
-  line-height: 8px;
-  text-align: center;
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .condition-meter__track {

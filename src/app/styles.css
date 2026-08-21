@@ -102,7 +102,7 @@ legend {
 
 .setup-main {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   margin-top: 4px;
 }
 
@@ -130,79 +130,47 @@ legend {
 
 .pet-preview {
   position: relative;
-  width: 64px;
-  height: 72px;
-  flex: 0 0 64px;
-  color: var(--color-ink);
+  width: 84px;
+  height: 96px;
+  flex: 0 0 84px;
+  margin: 0;
   text-align: center;
-  text-shadow: 1px 1px var(--color-paper);
+  image-rendering: pixelated;
 }
 
-.pet-preview span {
+.pet-sprite {
   position: absolute;
-  left: 0;
-  width: 64px;
-}
-
-.pet-effect {
   top: 0;
-  color: var(--color-orange);
-  font-size: 13px;
-  animation: float 1s steps(2) infinite;
+  left: 10px;
+  display: block;
+  max-width: none;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
-.pet-effect.rest {
-  color: var(--color-plum);
+.pet-preview--96 .pet-sprite {
+  left: -6px;
 }
 
-.pet-cap {
-  top: 12px;
-  z-index: 64;
-  color: var(--color-navy);
-  font-size: 20px;
-}
-
-.pet-head {
-  top: 18px;
-  z-index: 52;
-  color: var(--color-orange);
-  font-size: 34px;
-}
-
-.pet-hair {
-  top: 18px;
-  z-index: 55;
-  color: var(--color-wood-dark);
-  font-size: 15px;
-}
-
-.pet-eyes {
-  top: 31px;
-  z-index: 57;
-  font-size: 8px;
-}
-
-.pet-body {
-  top: 43px;
-  z-index: 62;
-  color: var(--color-navy);
-  font-size: 28px;
-}
-
-.pet-hand {
-  top: 52px;
-  left: 40px !important;
-  z-index: 66;
-  width: 22px !important;
-  color: var(--color-wood);
-}
-
-.pet-fallback-note {
-  top: 67px;
+.pet-coverage-note {
+  position: absolute;
+  top: 66px;
+  left: 0;
+  width: 84px;
   color: var(--color-ink-soft);
   font-size: 5px;
-  line-height: 5px;
-  white-space: nowrap;
+  line-height: 6px;
+  text-align: left;
+}
+
+.asset-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: middle;
 }
 
 fieldset {
@@ -241,6 +209,9 @@ legend {
 .room-surface {
   position: absolute;
   inset: 0;
+  background-color: var(--color-paper);
+  background-image: var(--paper-tile);
+  image-rendering: pixelated;
 }
 
 .action-rail {
@@ -259,9 +230,13 @@ legend {
 }
 
 .action-rail .pixel-button {
+  display: flex;
   width: 56px;
   height: 24px;
   min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   padding: 3px 2px;
   text-transform: uppercase;
 }
@@ -274,76 +249,129 @@ legend {
   height: 158px;
   overflow: hidden;
   border: var(--outline-pixel);
-  background: var(--color-sky);
+  background: var(--color-wood) var(--wall-tile) repeat;
+  image-rendering: pixelated;
 }
 
 .clubhouse::before {
   position: absolute;
-  inset: 0 0 auto;
-  height: 104px;
-  border-bottom: 5px solid var(--color-wood-dark);
-  background: var(--color-wood);
+  inset: auto 0 0;
+  z-index: 1;
+  height: 52px;
+  border-top: 3px solid var(--color-wood-dark);
+  background: var(--color-wood) var(--floor-tile) repeat;
   content: "";
 }
 
 .clubhouse::after {
   position: absolute;
-  bottom: 0;
+  top: 78px;
+  left: 0;
+  z-index: 2;
   width: 100%;
-  height: 51px;
-  border-top: 1px solid var(--color-ink);
-  background: var(--color-grass);
+  height: 3px;
+  background: var(--color-wood-dark);
   content: "";
 }
 
-.clubhouse > :not(.pet-preview):not(.player-name) {
-  position: absolute;
-  z-index: 12;
-  border: var(--outline-pixel);
-}
-
 .clubhouse .window {
+  position: absolute;
   top: 13px;
   left: 17px;
+  z-index: 4;
   width: 45px;
   height: 39px;
-  padding: 3px;
+  border: 3px solid var(--color-paper);
+  outline: 1px solid var(--color-ink);
+  background: var(--color-sky);
+}
+
+.clubhouse .window::before,
+.clubhouse .window::after {
+  position: absolute;
   background: var(--color-paper);
-  color: var(--color-sun);
-  font-size: 15px;
-  text-align: right;
+  content: "";
 }
 
-.clubhouse .poster {
-  top: 18px;
-  right: 27px;
-  width: 31px;
-  height: 42px;
-  padding-top: 6px;
-  color: var(--color-paper);
-  background: var(--color-coral);
-  font-size: 7px;
-  line-height: 10px;
-  text-align: center;
+.clubhouse .window::before {
+  top: 0;
+  left: 19px;
+  width: 2px;
+  height: 33px;
 }
 
-.clubhouse .locker {
-  bottom: 44px;
+.clubhouse .window::after {
+  top: 16px;
+  left: 0;
+  width: 39px;
+  height: 2px;
+}
+
+.clubhouse .rug {
+  position: absolute;
+  bottom: 3px;
   left: 79px;
-  width: 34px;
-  height: 68px;
-  color: var(--color-paper);
-  background: var(--color-navy);
-  font-size: 37px;
-  text-align: center;
+  z-index: 3;
+  width: 154px;
+  height: 45px;
+  border: 2px solid var(--color-paper);
+  outline: 1px solid var(--color-ink);
+  background: var(--color-grass) var(--rug-tile) repeat;
 }
+
+.decor,
+.bat-rack,
+.clubhouse .shelf,
+.decor-locker {
+  position: absolute;
+  z-index: 6;
+}
+
+.decor .asset-icon,
+.bat-rack .asset-icon,
+.clubhouse .shelf .asset-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.decor--pennant { top: 8px; left: 78px; }
+.decor--lineup { top: 40px; left: 72px; }
+.decor--duffel { right: 4px; bottom: 4px; }
+.decor--cap { left: 25px; bottom: 10px; }
+
+.decor-locker {
+  top: 7px;
+  right: 8px;
+  width: 42px;
+  height: 96px;
+  border: var(--outline-strong);
+  background: var(--color-navy) var(--locker-tile) repeat;
+}
+
+.bat-rack {
+  top: 39px;
+  right: 50px;
+  display: flex;
+  width: 54px;
+  height: 52px;
+  align-items: end;
+  overflow: hidden;
+}
+
+.bat-rack .asset-icon { margin-right: -14px; }
 
 .clubhouse .shelf {
-  right: 11px;
-  bottom: 41px;
-  padding: 5px;
-  background: var(--color-wood-dark);
-  font-size: 12px;
+  top: 5px;
+  right: 51px;
+  display: flex;
+  width: 76px;
+  height: 34px;
+  border-bottom: 4px solid var(--color-ink);
+  background: var(--dark-wood-tile) repeat;
+}
+
+.clubhouse .shelf .asset-icon {
+  margin-right: -6px;
 }
 
 .clubhouse .player-name {
@@ -376,9 +404,22 @@ legend {
 
 .clubhouse .pet-preview {
   position: absolute;
-  top: 52px;
-  left: 124px;
+  top: 50px;
+  left: 114px;
   z-index: 40;
+  width: 96px;
+  height: 96px;
+  flex-basis: 96px;
+}
+
+.clubhouse .pet-preview--64 .pet-sprite {
+  top: 24px;
+  left: 16px;
+}
+
+.clubhouse .pet-preview--96 .pet-sprite {
+  top: 0;
+  left: 0;
 }
 
 .activity-strip {
@@ -391,10 +432,14 @@ legend {
   height: 22px;
   align-items: center;
   gap: 4px;
-  padding: 3px 4px;
+  padding: 1px 4px;
   border: var(--outline-pixel);
   color: var(--color-paper);
   background: var(--color-night);
+}
+
+.activity-strip .status-badge {
+  padding: 0 4px;
 }
 
 .activity-copy {
@@ -435,9 +480,12 @@ legend {
 }
 
 .ability-button {
+  display: flex;
   width: 100%;
   height: 24px;
   min-height: 24px;
+  align-items: center;
+  gap: 4px;
   color: var(--color-paper);
   text-align: left;
 }
@@ -602,6 +650,40 @@ legend {
   font-weight: 800;
 }
 
+.result-summary {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-summary .pet-preview {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+}
+
+.result-summary .pet-preview--96 .pet-sprite {
+  left: 0;
+}
+
+.result-summary h3 {
+  margin: 4px 0;
+}
+
+.status-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+
+.recovery-icon {
+  width: 16px;
+  height: 16px;
+  float: left;
+  margin: 0 8px 4px 0;
+}
+
 .recovery .status-badge {
   margin-bottom: 8px;
 }
@@ -612,10 +694,4 @@ legend {
 
 .recovery p + p {
   margin-top: 6px;
-}
-
-@keyframes float {
-  to {
-    transform: translateY(-2px);
-  }
 }

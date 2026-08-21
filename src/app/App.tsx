@@ -1,10 +1,19 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { DRILLS, CARE, DEFAULT_APPEARANCE } from "../domain/catalog";
 import { isReady, remainingMs, validName } from "../domain/game";
 import type { ActivityDefinition, Appearance, CompletionReceipt, Pet } from "../domain/types";
 import { useAppStore } from "./store";
 import { listenForNativeResume } from "../platform/adapter";
 import { ConditionMeter, PixelButton, PixelPanel, StatusBadge } from "./ui";
+import {
+  ABILITY_ICONS,
+  ACTION_ICONS,
+  APPEARANCE_COVERAGE_NOTE,
+  DECOR_ICONS,
+  MATERIAL_ASSETS,
+  STATE_ICONS,
+  getCharacterSprite,
+} from "./assets";
 import "./styles.css";
 import "./layout.css";
 
@@ -16,12 +25,29 @@ function PixelViewport({ children }: { children: React.ReactNode }) {
   useEffect(() => { const observer = new ResizeObserver(([entry]) => setScale(Math.max(1, Math.min(3, Math.floor(Math.min(entry.contentRect.width / 320, entry.contentRect.height / 288)))))); if (root.current) observer.observe(root.current); return () => observer.disconnect(); }, []);
   return <div className="pixel-viewport" ref={root} data-testid="pixel-viewport"><div className="pixel-shell" style={{ width: 320 * scale, height: 288 * scale }}><div className="pixel-canvas" style={{ transform: `scale(${scale})` }}>{children}</div></div></div>;
 }
-function PetPreview({ appearance, active = "idle" }: { appearance: Appearance; active?: string }) {
-  return <div className="pet-preview" aria-label={`Pet preview: ${label(appearance.bodyPresetId)}, ${label(appearance.hairId)}, ${label(appearance.costumeSlots.jersey ?? "none")}`}>
-    <span className={`pet-effect ${active}`}>{active === "training" ? "⚾" : active === "play" ? "✦" : active === "rest" ? "z" : "✦"}</span>
-    <span className="pet-cap">{appearance.costumeSlots.cap ? "▰" : ""}</span><span className="pet-head">●</span><span className="pet-hair">▰</span><span className="pet-eyes">• •</span><span className="pet-body">▟▙</span><span className="pet-hand">{appearance.costumeSlots.handheld === "costume.handheld-ball" ? "●" : "◖"}</span>
-    <span className="pet-fallback-note">Placeholder composite</span>
-  </div>;
+function AssetIcon({ src, className = "" }: { src: string; className?: string }) {
+  return <img className={`asset-icon ${className}`.trim()} src={src} alt="" aria-hidden="true" />;
+}
+
+function PetPreview({
+  appearance,
+  activityKind = null,
+  definitionId = null,
+  result = false,
+  showCoverage = false,
+}: {
+  appearance: Appearance;
+  activityKind?: "training" | "play" | "rest" | null;
+  definitionId?: string | null;
+  result?: boolean;
+  showCoverage?: boolean;
+}) {
+  const sprite = getCharacterSprite({ appearance, activityKind, definitionId, result });
+  const appearanceLabel = `${label(appearance.bodyPresetId)}, ${label(appearance.hairId)}, ${label(appearance.costumeSlots.jersey ?? "none")}`;
+  return <figure className={`pet-preview pet-preview--${sprite.frameSize}`} aria-label={`Player preview: ${appearanceLabel}; ${sprite.description}`} data-sprite={sprite.assetId}>
+    <img className="pet-sprite" src={sprite.src} alt="" aria-hidden="true" width={sprite.frameSize} height={sprite.frameSize} />
+    {showCoverage && <figcaption className="pet-coverage-note">{APPEARANCE_COVERAGE_NOTE}</figcaption>}
+  </figure>;
 }
 const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -54,7 +80,7 @@ function Setup() {
   const chooseCostume = (slot: string, value: string) => setAppearance((previous) => ({ ...previous, costumeSlots: { ...previous.costumeSlots, [slot]: value } }));
   const submit = async () => { const result = await createPet(name, appearance); if (result) setLocalError(reason(result) ?? "Could not create your pet."); };
   const option = (title: string, key: keyof Appearance, values: string[]) => <fieldset><legend>{title}</legend><div className="option-grid">{values.map((value) => <PixelButton key={value} aria-pressed={appearance[key] === value} selected={appearance[key] === value} onClick={() => choose(key, value)}>{label(value)}</PixelButton>)}</div></fieldset>;
-  return <section className="setup screen"><h1>KBGOCHI PETS</h1><p className="eyebrow">First player setup · {step === "name" ? "1" : "2"}/2</p><div className="setup-main"><PetPreview appearance={appearance} />
+  return <section className="setup screen"><h1>KBGOCHI PETS</h1><p className="eyebrow">First player setup · {step === "name" ? "1" : "2"}/2</p><div className="setup-main"><PetPreview appearance={appearance} showCoverage />
     {step === "name" && <div className="setup-panel"><label htmlFor="pet-name">What is your player&apos;s name?</label><input id="pet-name" autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="Name your pet" /><p className={name && !validName(name) ? "error" : "hint"}>{name && !validName(name) ? "Use 1–20 letters or numbers; spaces, hyphens, and apostrophes may appear once between words." : "This name stays on your device."}</p><PixelButton variant="primary" disabled={!validName(name)} onClick={() => setStep("customize")}>Continue</PixelButton></div>}
     {step === "customize" && <div className="customize-panel">{option("Body preset", "bodyPresetId", ["body.preset-rookie", "body.preset-veteran"])}{option("Body type", "bodyTypeId", ["body.type-compact", "body.type-tall"])}{option("Color", "colorId", ["color.sunset", "color.sky", "color.field"])}{option("Hair", "hairId", ["hair.short-side-part", "hair.curly-crop", "hair.ponytail"])}{option("Face", "faceId", ["face.cheerful", "face.calm"])}{option("Eyes", "eyesId", ["eyes.round", "eyes.keen"])}{option("Lips", "lipsId", ["lips.smile", "lips.neutral"])}<fieldset><legend>Costume</legend><div className="option-grid">{["costume.jersey-home", "costume.jersey-away"].map((value) => <PixelButton key={value} selected={appearance.costumeSlots.jersey === value} aria-pressed={appearance.costumeSlots.jersey === value} onClick={() => chooseCostume("jersey", value)}>{label(value)}</PixelButton>)}{["costume.cap-navy", "costume.cap-none"].map((value) => <PixelButton key={value} selected={appearance.costumeSlots.cap === value} aria-pressed={appearance.costumeSlots.cap === value} onClick={() => chooseCostume("cap", value)}>{label(value)}</PixelButton>)}{["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"].map((value) => <PixelButton key={value} selected={appearance.costumeSlots.handheld === value} aria-pressed={appearance.costumeSlots.handheld === value} onClick={() => chooseCostume("handheld", value)}>{label(value)}</PixelButton>)}</div></fieldset><div className="actions"><PixelButton onClick={() => setStep("name")}>Back</PixelButton><PixelButton variant="primary" onClick={() => setStep("review")}>Review</PixelButton></div></div>}
     {step === "review" && <div className="setup-panel"><h2>Meet {name.normalize("NFC").trim()}</h2><p>Body: {label(appearance.bodyPresetId)} · {label(appearance.bodyTypeId)} · {label(appearance.colorId)}</p><p>Style: {label(appearance.hairId)}, {label(appearance.faceId)}, {label(appearance.eyesId)}, {label(appearance.lipsId)}</p><p>Costume: {label(appearance.costumeSlots.jersey ?? "none")} · {label(appearance.costumeSlots.cap ?? "none")} · {label(appearance.costumeSlots.handheld ?? "none")}</p><p className="hint">Your choices are saved only after you create your pet.</p><div className="actions"><PixelButton onClick={() => setStep("customize")}>Edit</PixelButton><PixelButton variant="primary" disabled={busy} onClick={submit}>{busy ? "Creating your pet…" : pendingTransition ? "Retry create pet" : "Create pet"}</PixelButton></div>{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</div>}
@@ -75,10 +101,10 @@ function CostumeModal({ onClose }: { onClose: () => void }) {
   const options = (slot: string, items: string[]) => <fieldset><legend>{label(slot)}</legend><div className="option-grid">{items.map((item) => <PixelButton key={item} selected={appearance.costumeSlots[slot] === item} aria-pressed={appearance.costumeSlots[slot] === item} disabled={pending} onClick={() => setAppearance({ ...appearance, costumeSlots: { ...appearance.costumeSlots, [slot]: item } })}>{label(item)}</PixelButton>)}</div></fieldset>;
   const submit = async () => { const failure = await save(appearance); if (failure) setMessage(reason(failure) ?? failure); else onClose(); };
   const actions = <><PixelButton onClick={onClose}>Discard draft</PixelButton><PixelButton variant="primary" disabled={pending || busy} onClick={submit}>{pendingTransition ? "Retry save" : "Save appearance"}</PixelButton></>;
-  return <Modal title="Costume" onClose={onClose} actions={actions}><p>Appearance only — no stat effect.</p><div className="costume-body"><PetPreview appearance={appearance} /> <div>{options("jersey", ["costume.jersey-home", "costume.jersey-away"])}{options("cap", ["costume.cap-navy", "costume.cap-none"])}{options("handheld", ["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"])}</div></div>{snapshot!.game.activeActivity && <p className="hint">Current activity is preserved on save.</p>}{(pending || message) && <p className="error">{message ?? "Review this result before making changes."}</p>}</Modal>;
+  return <Modal title="Costume" onClose={onClose} actions={actions}><p>Appearance only — no stat effect.</p><div className="costume-body"><PetPreview appearance={appearance} showCoverage /> <div>{options("jersey", ["costume.jersey-home", "costume.jersey-away"])}{options("cap", ["costume.cap-navy", "costume.cap-none"])}{options("handheld", ["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"])}</div></div>{snapshot!.game.activeActivity && <p className="hint">Current activity is preserved on save.</p>}{(pending || message) && <p className="error">{message ?? "Review this result before making changes."}</p>}</Modal>;
 }
 function ReceiptModal({ receipt, pet }: { receipt: CompletionReceipt; pet: Pet }) { const acknowledge = useAppStore((s) => s.acknowledge); const busy = useAppStore((s) => s.busy); const error = useAppStore((s) => s.error); const [localError, setLocalError] = useState<string | null>(null); const [showAbilities, setShowAbilities] = useState(false); const commit = async () => { const failure = await acknowledge(receipt.activityId); if (failure) setLocalError(reason(failure) ?? failure); };
-  const deltas = [...Object.entries(receipt.outcome.appliedAbilityDeltas), ...Object.entries(receipt.outcome.appliedConditionDeltas)]; const actions = <><PixelButton onClick={() => setShowAbilities((shown) => !shown)}>{showAbilities ? "Hide abilities" : "View abilities"}</PixelButton><PixelButton data-autofocus variant="primary" disabled={busy} onClick={commit}>{busy ? "Saving…" : "Continue"}</PixelButton></>; return <Modal title="Result ready" actions={actions}><StatusBadge tone="result">Result ready</StatusBadge><h3>{label(receipt.definitionId)} complete</h3><p>Applied changes</p><ul className="result-list">{deltas.map(([key, value]) => <li key={key}>{label(key)} <b>{value! > 0 ? "+" : ""}{value}</b>{receipt.outcome.cappedKeys.includes(key as never) && <em>Capped</em>}</li>)}</ul><p className="hint">Your changes are paused until this is acknowledged.</p>{showAbilities && <AbilityDetails pet={pet} />}{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</Modal>; }
+  const deltas = [...Object.entries(receipt.outcome.appliedAbilityDeltas), ...Object.entries(receipt.outcome.appliedConditionDeltas)]; const actions = <><PixelButton onClick={() => setShowAbilities((shown) => !shown)}>{showAbilities ? "Hide abilities" : "View abilities"}</PixelButton><PixelButton data-autofocus variant="primary" disabled={busy} onClick={commit}>{busy ? "Saving…" : "Continue"}</PixelButton></>; return <Modal title="Result ready" actions={actions}><div className="result-summary"><PetPreview appearance={pet.appearance} result /><div><StatusBadge tone="result"><AssetIcon src={STATE_ICONS.resultReady} className="status-icon" />Result ready</StatusBadge><h3>{label(receipt.definitionId)} complete</h3><p>Applied changes</p><ul className="result-list">{deltas.map(([key, value]) => <li key={key}>{label(key)} <b>{value! > 0 ? "+" : ""}{value}</b>{receipt.outcome.cappedKeys.includes(key as never) && <em>Capped</em>}</li>)}</ul></div></div><p className="hint">Your changes are paused until this is acknowledged.</p>{showAbilities && <AbilityDetails pet={pet} />}{(localError || error) && <p role="alert" className="error">{localError ?? error}</p>}</Modal>; }
 function Room() {
   const snapshot = useAppStore((s) => s.snapshot)!; const eat = useAppStore((s) => s.eat); const resolve = useAppStore((s) => s.resolve); const busy = useAppStore((s) => s.busy); const pendingTransition = useAppStore((s) => s.pendingTransition); const recoveredNotice = useAppStore((s) => s.recoveredNotice); const [modal, setModal] = useState<"train" | "costume" | "ability" | null>(null); const [, setTick] = useState(0); const [notice, setNotice] = useState<string | null>(null); const pet = snapshot.game.pet!; const pending = snapshot.game.completionReceipts.filter((receipt) => !receipt.acknowledgedAt).sort((a, b) => a.resolvedAt.localeCompare(b.resolvedAt) || a.activityId.localeCompare(b.activityId))[0]; const active = snapshot.game.activeActivity;
   useEffect(() => { const timer = window.setInterval(() => setTick((value) => value + 1), 500); return () => window.clearInterval(timer); }, []);
@@ -91,23 +117,40 @@ function Room() {
   const standardBlocked = Boolean(mutationBlock || activityBlock) || busy;
   const costumeBlocked = Boolean(mutationBlock) || busy;
   const statusText = notice ?? recoveredNotice ?? (pendingTransition ? "Save response pending. Retry the same action." : null);
+  const roomMaterials = {
+    "--wall-tile": `url(${MATERIAL_ASSETS.woodWall})`,
+    "--floor-tile": `url(${MATERIAL_ASSETS.woodFloor})`,
+    "--rug-tile": `url(${MATERIAL_ASSETS.grassRug})`,
+    "--locker-tile": `url(${MATERIAL_ASSETS.lockerMetal})`,
+    "--dark-wood-tile": `url(${MATERIAL_ASSETS.darkWood})`,
+    "--paper-tile": `url(${MATERIAL_ASSETS.creamPaper})`,
+  } as CSSProperties;
+  const activityIcon = ready ? STATE_ICONS.resultReady : active ? STATE_ICONS.activeClock : null;
   return <section className="room screen">
-    <div className="room-surface" data-testid="room-surface" inert={Boolean(modal || pending)} aria-hidden={modal || pending ? true : undefined}>
+    <div className="room-surface" data-testid="room-surface" data-material="cream-paper" style={roomMaterials} inert={Boolean(modal || pending)} aria-hidden={modal || pending ? true : undefined}>
       <nav className="action-rail" aria-label="Pet actions">
-        <PixelButton data-testid="action-train" disabled={standardBlocked} title={standardReason} onClick={() => setModal("train")}>Train</PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={immediateEat}>Eat</PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.play)}>Play</PixelButton>
-        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.rest)}>Rest</PixelButton>
-        <PixelButton disabled={costumeBlocked} title={costumeReason} onClick={() => setModal("costume")}>Costume</PixelButton>
+        <PixelButton data-testid="action-train" disabled={standardBlocked} title={standardReason} onClick={() => setModal("train")}><AssetIcon src={ACTION_ICONS.train} /> <span>Train</span></PixelButton>
+        <PixelButton disabled={standardBlocked} title={standardReason} onClick={immediateEat}><AssetIcon src={ACTION_ICONS.eat} /> <span>Eat</span></PixelButton>
+        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.play)}><AssetIcon src={ACTION_ICONS.play} /> <span>Play</span></PixelButton>
+        <PixelButton disabled={standardBlocked} title={standardReason} onClick={() => beginCare(CARE.rest)}><AssetIcon src={ACTION_ICONS.rest} /> <span>Rest</span></PixelButton>
+        <PixelButton disabled={costumeBlocked} title={costumeReason} onClick={() => setModal("costume")}><AssetIcon src={ACTION_ICONS.costume} /> <span>Costume</span></PixelButton>
       </nav>
-      <div className="clubhouse">
-        <div className="window" aria-hidden="true">☀</div><div className="poster" aria-hidden="true">★<br />BALL</div><div className="locker" aria-hidden="true">▥</div><div className="shelf" aria-hidden="true">⚾ ◖</div>
+      <div className="clubhouse" data-material="wood-wall wood-floor">
+        <div className="window" aria-hidden="true"><span /></div>
+        <div className="rug" data-material="grass-rug" aria-hidden="true" />
+        <div className="decor decor--pennant" aria-hidden="true"><AssetIcon src={DECOR_ICONS.pennant} /></div>
+        <div className="decor decor--lineup" aria-hidden="true"><AssetIcon src={DECOR_ICONS.lineupClipboard} /></div>
+        <div className="decor-locker" data-material="locker-metal" aria-hidden="true" />
+        <div className="decor decor--duffel" aria-hidden="true"><AssetIcon src={DECOR_ICONS.duffel} /></div>
+        <div className="decor decor--cap" aria-hidden="true"><AssetIcon src={DECOR_ICONS.cap} /></div>
+        <div className="bat-rack" aria-hidden="true"><AssetIcon src={DECOR_ICONS.bat} /><AssetIcon src={DECOR_ICONS.bat} /><AssetIcon src={DECOR_ICONS.bat} /></div>
+        <div className="shelf" data-material="dark-wood" aria-hidden="true"><AssetIcon src={DECOR_ICONS.trophy} /><AssetIcon src={DECOR_ICONS.plant} /><AssetIcon src={DECOR_ICONS.baseball} /><AssetIcon src={DECOR_ICONS.glove} /></div>
         <span className="player-name">{pet.name}</span>
         {activityBlock && <span className="activity-lock-note" role="status" aria-live="polite">{reason(activityBlock)}</span>}
-        <PetPreview appearance={pet.appearance} active={active?.kind ?? "idle"} />
+        <PetPreview appearance={pet.appearance} activityKind={active?.kind ?? null} definitionId={active?.definitionId ?? null} />
       </div>
       <div className="activity-strip">
-        <StatusBadge tone={ready || active ? "active" : "neutral"}>{ready ? "Ready" : active ? "Active" : "Idle"}</StatusBadge>
+        <StatusBadge tone={ready || active ? "active" : "neutral"}>{activityIcon && <AssetIcon src={activityIcon} className="status-icon" />}{ready ? "Ready" : active ? "Active" : "Idle"}</StatusBadge>
         <span className="activity-copy" role="status" aria-live="polite">{statusText ?? activeText}</span>
         {ready && <PixelButton variant="primary" tiny disabled={busy} onClick={() => resolve().then((failure) => setNotice(failure ? reason(failure) ?? failure : null))}>Resolve</PixelButton>}
       </div>
@@ -118,13 +161,13 @@ function Room() {
           <ConditionMeter name="energy" value={pet.conditions.energy} />
         </div>
         <div className="ability-actions">
-          <PixelButton className="ability-button ability-button--pitching" onClick={() => setModal("ability")}>Pitching · 5 stats</PixelButton>
-          <PixelButton className="ability-button ability-button--position" onClick={() => setModal("ability")}>Position · 5 stats</PixelButton>
+          <PixelButton className="ability-button ability-button--pitching" onClick={() => setModal("ability")}><AssetIcon src={ABILITY_ICONS.pitching} /> <span>Pitching · 5 stats</span></PixelButton>
+          <PixelButton className="ability-button ability-button--position" onClick={() => setModal("ability")}><AssetIcon src={ABILITY_ICONS.position} /> <span>Position · 5 stats</span></PixelButton>
         </div>
       </footer>
     </div>
     {modal === "train" && <TrainingModal onClose={() => setModal(null)} />}{modal === "costume" && <CostumeModal onClose={() => setModal(null)} />}{modal === "ability" && <AbilityModal pet={pet} onClose={() => setModal(null)} />}{pending && <ReceiptModal receipt={pending} pet={pet} />}
   </section>;
 }
-function Recovery() { const reset = useAppStore((s) => s.reset); const bootstrap = useAppStore((s) => s.bootstrap); const refreshRecovery = useAppStore((s) => s.refreshRecovery); const recovery = useAppStore((s) => s.recovery); const snapshot = useAppStore((s) => s.snapshot); const error = useAppStore((s) => s.error); const busy = useAppStore((s) => s.busy); if (!recovery) return null; const uncertain = recovery.tag === "uncertainImmediate"; const copy = recovery.tag === "corrupt" ? ["Save needs attention", "Your pet was not changed. You may retry, or explicitly reset this corrupt local save."] : recovery.tag === "incompatibleNewer" ? ["Save needs an upgrade", "This save was made by a newer app. Keep it untouched and upgrade the app before reopening."] : recovery.tag === "ioError" ? ["Local save unavailable", "We could not safely access this save. Retry when local storage is available."] : recovery.tag === "uncertainImmediate" ? ["Save outcome is uncertain", `The ${recovery.action === "eat" ? "Eat" : "Costume"} request may already be saved. No mutation will be replayed or accepted in this session.`] : recovery.mode === "readOnly" ? ["Save opened read-only", "Another app instance owns this save. Close it, then retry here."] : ["Save unavailable", "This app cannot safely own the local save right now."]; return <section className="recovery screen"><StatusBadge tone="error">Recovery</StatusBadge><h1>{copy[0]}</h1><p>{copy[1]}</p>{uncertain && snapshot && <p className="hint">Authoritative save revision: {snapshot.revision}</p>}<p className="hint">Diagnostic: {error ?? recovery.messageId}</p><div className="actions">{uncertain ? <><PixelButton disabled={busy} onClick={() => void refreshRecovery()}>{busy ? "Checking…" : "Reload save status"}</PixelButton><PixelButton onClick={() => window.close()}>Exit</PixelButton></> : recovery.tag !== "incompatibleNewer" && <PixelButton variant="primary" onClick={() => void bootstrap()}>Retry</PixelButton>}{recovery.tag === "corrupt" && <PixelButton variant="danger" onClick={() => { if (window.confirm("Reset the local prototype save? This cannot be undone.")) void reset(); }}>Reset save…</PixelButton>}</div></section>; }
+function Recovery() { const reset = useAppStore((s) => s.reset); const bootstrap = useAppStore((s) => s.bootstrap); const refreshRecovery = useAppStore((s) => s.refreshRecovery); const recovery = useAppStore((s) => s.recovery); const snapshot = useAppStore((s) => s.snapshot); const error = useAppStore((s) => s.error); const busy = useAppStore((s) => s.busy); if (!recovery) return null; const uncertain = recovery.tag === "uncertainImmediate"; const copy = recovery.tag === "corrupt" ? ["Save needs attention", "Your pet was not changed. You may retry, or explicitly reset this corrupt local save."] : recovery.tag === "incompatibleNewer" ? ["Save needs an upgrade", "This save was made by a newer app. Keep it untouched and upgrade the app before reopening."] : recovery.tag === "ioError" ? ["Local save unavailable", "We could not safely access this save. Retry when local storage is available."] : recovery.tag === "uncertainImmediate" ? ["Save outcome is uncertain", `The ${recovery.action === "eat" ? "Eat" : "Costume"} request may already be saved. No mutation will be replayed or accepted in this session.`] : recovery.mode === "readOnly" ? ["Save opened read-only", "Another app instance owns this save. Close it, then retry here."] : ["Save unavailable", "This app cannot safely own the local save right now."]; return <section className="recovery screen"><AssetIcon src={uncertain ? STATE_ICONS.warning : STATE_ICONS.recovery} className="recovery-icon" /><StatusBadge tone="error">Recovery</StatusBadge><h1>{copy[0]}</h1><p>{copy[1]}</p>{uncertain && snapshot && <p className="hint">Authoritative save revision: {snapshot.revision}</p>}<p className="hint">Diagnostic: {error ?? recovery.messageId}</p><div className="actions">{uncertain ? <><PixelButton disabled={busy} onClick={() => void refreshRecovery()}>{busy ? "Checking…" : "Reload save status"}</PixelButton><PixelButton onClick={() => window.close()}>Exit</PixelButton></> : recovery.tag !== "incompatibleNewer" && <PixelButton variant="primary" onClick={() => void bootstrap()}>Retry</PixelButton>}{recovery.tag === "corrupt" && <PixelButton variant="danger" onClick={() => { if (window.confirm("Reset the local prototype save? This cannot be undone.")) void reset(); }}>Reset save…</PixelButton>}</div></section>; }
 export function App() { const view = useAppStore((s) => s.view); const bootstrap = useAppStore((s) => s.bootstrap); useEffect(() => { void bootstrap(); return listenForNativeResume(() => { void useAppStore.getState().bootstrap(); }); }, [bootstrap]); return <PixelViewport>{view === "booting" ? <section className="loading screen">Loading local pet…</section> : view === "setup" ? <Setup /> : view === "room" ? <Room /> : <Recovery />}</PixelViewport>; }

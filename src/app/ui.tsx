@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { ConditionKey } from "../domain/types";
+import { CONDITION_ICONS } from "./assets";
 import "./design-system.css";
 
 type ButtonVariant = "default" | "primary" | "danger" | "quiet";
@@ -42,19 +43,13 @@ export function StatusBadge({
   return <span className="status-badge" data-tone={tone}>{children}</span>;
 }
 
-const CONDITION_ICON: Record<ConditionKey, string> = {
-  health: "♥",
-  mood: "★",
-  energy: "ϟ",
-};
-
 export function ConditionMeter({ name, value }: { name: ConditionKey; value: number }) {
   const normalized = Math.max(0, Math.min(100, value));
   const level = normalized <= 20 ? "critical" : normalized <= 40 ? "low" : "normal";
 
   return (
     <div className="condition-meter" data-condition={name} data-level={level}>
-      <span className="condition-meter__icon" aria-hidden="true">{CONDITION_ICON[name]}</span>
+      <img className="condition-meter__icon" src={CONDITION_ICONS[name]} alt="" aria-hidden="true" />
       <span className="condition-meter__label">{name}</span>
       <span
         className="condition-meter__track"

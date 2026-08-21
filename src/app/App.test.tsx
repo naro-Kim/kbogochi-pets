@@ -23,10 +23,22 @@ describe("first-session UI", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     fireEvent.change(name, { target: { value: "Kim" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(/Uniform shown in sprite/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Field" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ponytail" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jersey Away" }));
+    fireEvent.click(screen.getByRole("button", { name: "Handheld None" }));
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
     fireEvent.click(screen.getByRole("button", { name: "Create pet" }));
     await waitFor(() => expect(screen.getByTestId("action-train")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Eat" })).toBeEnabled();
+    expect(useAppStore.getState().snapshot?.game.pet?.appearance).toMatchObject({
+      colorId: "color.field",
+      hairId: "hair.ponytail",
+      costumeSlots: { jersey: "costume.jersey-away", handheld: "costume.handheld-none" },
+    });
+    expect(screen.getByTestId("room-surface")).toHaveAttribute("data-material", "cream-paper");
+    expect(screen.getByTestId("action-train").querySelector("img")).toHaveAttribute("src", expect.stringContaining("train"));
   });
   it("keeps Costume and both ability tracks available while an activity is active", async () => {
     const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
@@ -40,6 +52,8 @@ describe("first-session UI", () => {
     expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Position · 5 stats" })).toBeEnabled();
     expect(screen.getByText("An activity is already in progress.")).toBeVisible();
+    expect(document.querySelector('[data-sprite="action-bullpen-pitching"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-material="grass-rug"]')).toBeInTheDocument();
     expect(screen.getAllByRole("progressbar")).toHaveLength(3);
     fireEvent.click(costume);
     expect(screen.getByRole("dialog", { name: "Costume" })).toBeInTheDocument();
@@ -63,6 +77,7 @@ describe("first-session UI", () => {
     useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: saved }) } });
     render(<App />);
     expect(await screen.findByRole("dialog", { name: "Result ready" })).toBeInTheDocument();
+    expect(document.querySelector('[data-sprite="action-victory"]')).toBeInTheDocument();
     const roomSurface = screen.getByTestId("room-surface");
     expect(roomSurface).toHaveAttribute("inert");
     expect(roomSurface).toHaveAttribute("aria-hidden", "true");
