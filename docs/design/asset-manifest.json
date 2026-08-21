@@ -15,7 +15,8 @@
   "deliverySummary": {
     "delivered": [
       "whole-character prototype silhouettes, poses, expressions, costume variants, and action poses",
-      "transparent UI action, condition, ability, state, and clubhouse-decor icons",
+      "transparent 16px runtime action, condition, ability, and state icons derived from accepted 32px sources",
+      "transparent 32px clubhouse-decor icons",
       "opaque repeatable clubhouse material tiles"
     ],
     "notDelivered": [
@@ -71,17 +72,42 @@
       "limitation": "Single presentation frames, not animation cycles."
     },
     {
-      "id": "ui.icons",
+      "id": "ui.functional-icon-sources",
       "root": "src/assets/pixel/ui",
-      "status": "delivered-prototype",
+      "status": "delivered-source-prototype",
       "nativeSize": { "width": 32, "height": 32 },
       "background": "transparent",
       "members": [
         "actions/train.png", "actions/eat.png", "actions/play.png", "actions/rest.png", "actions/costume.png",
         "status/health.png", "status/mood.png", "status/energy.png",
         "ability/pitching.png", "ability/position.png",
-        "state/active-clock.png", "state/result-ready.png", "state/recovery.png", "state/retry.png", "state/warning.png",
-        "decor/baseball.png", "decor/bat.png", "decor/glove.png", "decor/cap.png", "decor/duffel.png", "decor/pennant.png", "decor/trophy.png", "decor/plant.png", "decor/lineup-clipboard.png", "decor/settings.png"
+        "state/active-clock.png", "state/result-ready.png", "state/recovery.png", "state/retry.png", "state/warning.png"
+      ],
+      "limitation": "Accepted 32px functional-icon sources; browser controls import the 16px derivatives instead."
+    },
+    {
+      "id": "ui.functional-icons",
+      "root": "src/assets/pixel/ui/runtime-16",
+      "status": "delivered-runtime-derivative",
+      "nativeSize": { "width": 16, "height": 16 },
+      "background": "transparent",
+      "members": [
+        "actions/train.png", "actions/eat.png", "actions/play.png", "actions/rest.png", "actions/costume.png",
+        "status/health.png", "status/mood.png", "status/energy.png",
+        "ability/pitching.png", "ability/position.png",
+        "state/active-clock.png", "state/result-ready.png", "state/recovery.png", "state/warning.png"
+      ],
+      "source": "deterministic-nearest-neighbor-derivatives",
+      "limitation": "No retry derivative exists because retry is not exposed by the current runtime asset module."
+    },
+    {
+      "id": "ui.decor-icons",
+      "root": "src/assets/pixel/ui/decor",
+      "status": "delivered-prototype",
+      "nativeSize": { "width": 32, "height": 32 },
+      "background": "transparent",
+      "members": [
+        "baseball.png", "bat.png", "glove.png", "cap.png", "duffel.png", "pennant.png", "trophy.png", "plant.png", "lineup-clipboard.png", "settings.png"
       ]
     },
     {

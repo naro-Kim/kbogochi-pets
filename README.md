@@ -39,10 +39,10 @@ See `docs/agents/README.md` for ownership and `docs/testing/acceptance-matrix.md
 
 ## Pixel assets and design handoff
 
-- Runtime assets: `src/assets/pixel/character/`, `src/assets/pixel/ui/`, and `src/assets/pixel/materials/`
+- Runtime assets: `src/assets/pixel/character/`, functional icons in `src/assets/pixel/ui/runtime-16/`, native 32 px decor in `src/assets/pixel/ui/decor/`, and `src/assets/pixel/materials/`
 - Canonical inventory and missing-layer status: `docs/design/asset-manifest.json`
 - Frontend integration rules: `docs/design/asset-integration.md`
 - Color, typography, focus, and interaction tokens: `docs/design/tokens.md`
 - Source-sheet prompts and extraction notes: `docs/design/asset-prompts/`
 
-Source sheets and contact sheets are review artifacts. Runtime code should import the extracted native-size PNGs, preserve integer dimensions, and apply nearest-neighbor rendering.
+Source sheets and contact sheets are review artifacts. Runtime code should import the extracted native-size PNGs, preserve integer dimensions, and apply nearest-neighbor rendering. Compact functional controls use the committed 16×16 derivatives directly; the browser does not reduce their 32×32 source art.

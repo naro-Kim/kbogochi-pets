@@ -5,11 +5,12 @@
 - **Version:** 1.0
 - **Owner:** Environment/UI Asset Designer
 - **Generation mode:** Built-in ImageGen with the style sheet and revised room concept as references
-- **Runtime format:** PNG; 32 × 32 native pixels
+- **Accepted source/decor format:** PNG; 32 × 32 native pixels
+- **Compact functional runtime:** deterministic 16 × 16 derivatives documented in `runtime-icon-derivatives.md`
 - **Rendering:** nearest-neighbor only (`image-rendering: pixelated`)
 - **Palette:** the named colors in `docs/design/tokens.md`; exported runtime assets are restricted to those RGB values plus transparent pixels
 
-These assets translate the visual vocabulary in `pixel-game-style-sheet-v1.png` and `pixel-game-room-concept-v2.png` into small production candidates. They are original runtime-ready drafts, not a replacement for accessible text labels or state copy.
+These assets translate the visual vocabulary in `pixel-game-style-sheet-v1.png` and `pixel-game-room-concept-v2.png` into small production candidates. The 32×32 decor files are used at native size. The 32×32 action/status/ability/state files are accepted source art for committed 16×16 runtime derivatives; compact browser controls do not downscale them. Neither set replaces accessible text labels or state copy.
 
 ## Asset index
 
@@ -32,6 +33,8 @@ These assets translate the visual vocabulary in `pixel-game-style-sheet-v1.png` 
 | Recovery | `src/assets/pixel/ui/state/recovery.png` | Medical kit |
 | Retry | `src/assets/pixel/ui/state/retry.png` | Circular arrow |
 | Warning | `src/assets/pixel/ui/state/warning.png` | Exclamation triangle |
+
+The functional paths in this table are accepted 32×32 sources. Current application imports resolve to matching files under `src/assets/pixel/ui/runtime-16/`, except Retry, which is not exposed by the runtime module and has no derivative.
 
 ### Clubhouse decor icons
 
@@ -108,7 +111,7 @@ Constraints: exactly six swatches; opaque image; no labels; no glyphs; no waterm
 
 The built-in output was copied into the project before processing. The icon atlas was converted with the installed `remove_chroma_key.py` helper using border auto-key sampling, soft matte, despill, transparent threshold 12, and opaque threshold 220. The helper detected `#f903f2`, removed 1,151,687 pixels, and reported 23,300 partially transparent pixels at atlas resolution.
 
-Runtime exports were cropped by fixed row-major cells, trimmed to their non-transparent bounds, resized with nearest-neighbor sampling, centered in 32 × 32 canvases, and remapped to the token palette. Validation results:
+Accepted source/decor exports were cropped by fixed row-major cells, trimmed to their non-transparent bounds, resized with nearest-neighbor sampling, centered in 32 × 32 canvases, and remapped to the token palette. Validation results:
 
 - 25 of 25 icon PNGs are exactly 32 × 32 RGBA.
 - 25 of 25 icon PNGs contain both fully transparent and fully opaque pixels.
@@ -122,6 +125,7 @@ Runtime exports were cropped by fixed row-major cells, trimmed to their non-tran
 
 - The result-ready gift and recovery kit are status symbols, not literal rewards or medical advice; keep their accessible labels explicit.
 - `K` marks are concept artwork and may need replacement if the project adopts a finalized monogram.
-- The icon atlas was produced at high resolution and reduced to runtime scale; a future hand-pixel cleanup pass can further regularize individual single-pixel curves.
+- The icon atlas was produced at high resolution and reduced to the accepted 32×32 source/decor scale; a future hand-pixel cleanup pass can further regularize individual single-pixel curves.
+- When accepted functional source art changes, regenerate and revalidate its 16×16 derivative rather than allowing the browser to resize the 32×32 file.
 - Material tiles intentionally expose a compact handheld-game repeat. Use them inside bounded room surfaces with furniture and decor overlays.
 - Do not tint state icons to convey meaning by color alone. Pair them with labels and the interaction-state rules in `docs/design/tokens.md`.

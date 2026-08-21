@@ -15,7 +15,7 @@ Every call must name the role of each input:
 1. `concepts/pixel-game-style-sheet-v1.png` — authoritative pixel-art proportions, materials, UI grammar, and palette mood.
 2. `concepts/pixel-game-room-concept-v2.png` — authoritative corrected human character identity and clubhouse composition.
 3. `src/assets/pixel/character/poses/idle-front.png` plus the relevant accepted pose/expression/variant/action PNGs — identity and silhouette references, not edit targets.
-4. `src/assets/pixel/ui/previews/ui-icons-contact-sheet.png` — accepted icon line weight and pixel density reference for effects/drill icons.
+4. `src/assets/pixel/ui/runtime-16/previews/runtime-icons-contact-sheet.png` — authoritative runtime-scale line weight and pixel density reference for 16px effects/drill icons; the accepted 32px source contact sheet remains a detail reference only.
 5. `src/assets/pixel/materials/previews/*-3x3.png` — accepted room material and repeat-frequency references.
 6. `tokens.md` and `src/app/design-system.css` — exact 14-color runtime palette and semantic role mapping.
 7. `layer-recipes.md` — mandatory 64×64 bounds, anchors, baseline, z-order, and compatibility contract.
@@ -100,7 +100,7 @@ Generation is not acceptance. Every modular layer must pass all combinations imp
 - Every body preset × body type × color × face × eyes × lips × hair × jersey × cap × handheld combination is checked for gaps, double outlines, overpaint, crop, and cap/hair incompatibility.
 - Whole-character fallback remains visibly bounded and semantic text continues to expose selected IDs when any required layer is unavailable.
 
-Animation/effect strips must have exact frame counts and equal integer cell sizes, no frame drift, no indefinite result loop, and a valid static first frame for `prefers-reduced-motion`. Drill icons must be legible at 16×16 and remain paired with drill names.
+Animation/effect strips must have exact frame counts and equal integer cell sizes, no frame drift, no indefinite result loop, and a valid static first frame for `prefers-reduced-motion`. Drill icons must be authored/exported and reviewed at native 16×16, remain paired with drill names, and never rely on browser reduction from a 32×32 source.
 
 ## Palette, alpha, and room QA
 

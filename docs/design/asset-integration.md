@@ -4,7 +4,7 @@
 
 `src/app/assets.ts` is the frontend's single asset-import and sprite-selection boundary. React components import named collections and selectors from that module instead of constructing asset paths or importing source sheets. `docs/design/asset-manifest.json` remains the canonical inventory and records both delivered prototype collections and missing production layers.
 
-Do not import files under `character/sheets/`, `ui/source/`, `ui/previews/`, `materials/source/`, or `materials/previews/` into application code. Those are generation and review artifacts.
+Do not import files under `character/sheets/`, `ui/source/`, `ui/previews/`, `ui/runtime-16/previews/`, `materials/source/`, or `materials/previews/` into application code. Those are generation and review artifacts.
 
 ## Current application mapping
 
@@ -29,14 +29,14 @@ Only the home/away jersey selection changes the current whole-character preview.
 
 ### UI and room
 
-- `ACTION_ICONS` supplies the five labelled action buttons.
-- `CONDITION_ICONS` supplies Health, Mood, and Energy; the semantic `progressbar` and visible label/value remain authoritative.
-- `ABILITY_ICONS` supplies the two labelled five-stat entry points.
-- `STATE_ICONS` supplies active, result, recovery, and warning cues. Text remains required for every state.
-- `DECOR_ICONS` supplies non-interactive clubhouse details and is hidden from assistive technology.
+- `ACTION_ICONS` supplies the five labelled action buttons from `ui/runtime-16/actions/`.
+- `CONDITION_ICONS` supplies Health, Mood, and Energy from `ui/runtime-16/status/`; the semantic `progressbar` and visible label/value remain authoritative.
+- `ABILITY_ICONS` supplies the two labelled five-stat entry points from `ui/runtime-16/ability/`.
+- `STATE_ICONS` supplies active, result, recovery, and warning cues from `ui/runtime-16/state/`. Text remains required for every state.
+- `DECOR_ICONS` supplies non-interactive clubhouse details from the native 32×32 `ui/decor/` files and is hidden from assistive technology.
 - `MATERIAL_ASSETS` assigns the six 32×32 tiles to CSS custom properties for wall, floor, rug, locker, furniture, and paper surfaces.
 
-The checked-in retry and settings icons are valid inventory assets but are not currently imported by `src/app/assets.ts`. Add them only with a real labelled control/state; do not display them as decorative promises.
+The checked-in 32×32 retry and settings icons are valid inventory assets but are not currently imported by `src/app/assets.ts`; retry consequently has no 16×16 derivative. Add either only with a real labelled control/state, and create/validate a runtime derivative first if retry enters a compact control.
 
 ## Accessible text and icon rule
 
@@ -50,7 +50,8 @@ Do not use image hue, opacity, animation, or an icon silhouette as the only sign
 
 - Logical canvas: exactly 320×288; room stage: 312×158 within the documented safe inset.
 - Character idle/variant/pose assets: 64×64. Current action assets: 96×96.
-- UI and decor icons: 32×32 source images, sized only at integer logical-pixel dimensions.
+- Functional action, condition, ability, and state icons: native 16×16 files from `ui/runtime-16/`; the browser must not downscale their 32×32 sources.
+- Decorative room icons: native 32×32 files from `ui/decor/`; keep them at integer logical dimensions.
 - Materials: opaque 32×32 tiles repeated from integer-aligned CSS regions.
 - Set `image-rendering: pixelated`; never use fractional sprite scaling, subpixel translation, smoothing, blur, or runtime crops from a source sheet.
 - Scale the complete 320×288 canvas by a whole number. Keep sprites at native logical size inside the canvas so they inherit that same whole-number scale exactly once.
