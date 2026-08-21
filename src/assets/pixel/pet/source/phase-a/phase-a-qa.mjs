@@ -20,7 +20,10 @@ const PALETTE = {
   ink: "20233B", inkSoft: "4A526D", paper: "FFF6D5", cream: "F4DFB3",
   navy: "2F4C8A", sky: "6EB6E9", teal: "42A99C", grass: "70B45A",
   sun: "FFC95A", orange: "F28B4B", coral: "E96168", plum: "8D6AAE",
-  wood: "B96E46", woodDark: "754534", night: "18243D"
+  wood: "B96E46", woodDark: "754534", night: "18243D",
+  skinLight: "FFDDA6", skinMid: "F5B068", skinShadow: "D87945",
+  navyLight: "4C72B1", navyShadow: "25396A", creamShadow: "D8C08B",
+  woodLight: "D07B39", eyeHighlight: "FFFFFF"
 };
 const ALLOWED_RGB = new Set(Object.values(PALETTE));
 const RGBA = Object.fromEntries(Object.entries(PALETTE).map(([name, hex]) => [name, [...hexToRgb(hex), 255]]));
@@ -93,6 +96,29 @@ for (const selection of exhaustiveSelections()) {
   } catch (error) {
     failures.push({ scope: "combination", key, message: error instanceof Error ? error.message : String(error) });
   }
+}
+
+const optionDistinction = {};
+for (const [factor, values] of Object.entries(OPTIONS)) {
+  if (values.length < 2) continue;
+  let checkedPairs = 0;
+  let zeroDifferencePairs = 0;
+  let minimumChangedPixels = Number.POSITIVE_INFINITY;
+  for (const selection of exhaustiveSelections()) {
+    if (selection[factor] !== values[0]) continue;
+    const baseline = compose(selection);
+    for (const alternative of values.slice(1)) {
+      const changed = compose({ ...selection, [factor]: alternative });
+      let changedPixels = 0;
+      for (let offset = 0; offset < baseline.rgba.length; offset += 4) {
+        if (baseline.rgba[offset] !== changed.rgba[offset] || baseline.rgba[offset + 1] !== changed.rgba[offset + 1] || baseline.rgba[offset + 2] !== changed.rgba[offset + 2] || baseline.rgba[offset + 3] !== changed.rgba[offset + 3]) changedPixels += 1;
+      }
+      checkedPairs += 1;
+      if (changedPixels === 0) zeroDifferencePairs += 1;
+      minimumChangedPixels = Math.min(minimumChangedPixels, changedPixels);
+    }
+  }
+  optionDistinction[factor] = { checkedPairs, zeroDifferencePairs, minimumChangedPixels };
 }
 
 const pairwiseCoverage = buildPairwiseCoverage();
@@ -171,6 +197,7 @@ const summary = {
     yBoundFailures: 0,
     failures
   },
+  optionDistinction,
   assets: assetChecks.sort((left, right) => left.key.localeCompare(right.key)),
   visualEvidence: {
     rowCount: visualRows.length,

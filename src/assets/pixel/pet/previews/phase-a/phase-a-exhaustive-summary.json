@@ -20,7 +20,7 @@
   "expectedCombinations": 1728,
   "validatedCombinations": 1728,
   "uniqueCompositeHashes": 1728,
-  "aggregateCompositeSha256": "e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64",
+  "aggregateCompositeSha256": "030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7",
   "exactZOrder": [
     "pet.shadow.oval",
     "body-derived",
@@ -479,7 +479,15 @@
       "#8D6AAE",
       "#B96E46",
       "#754534",
-      "#18243D"
+      "#18243D",
+      "#FFDDA6",
+      "#F5B068",
+      "#D87945",
+      "#4C72B1",
+      "#25396A",
+      "#D8C08B",
+      "#D07B39",
+      "#FFFFFF"
     ],
     "maximumVisibleY": 56,
     "inputAssetsChecked": 21,
@@ -491,166 +499,213 @@
     "yBoundFailures": 0,
     "failures": []
   },
+  "optionDistinction": {
+    "bodyPreset": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 83
+    },
+    "color": {
+      "checkedPairs": 1152,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 2
+    },
+    "face": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 8
+    },
+    "eyes": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 4
+    },
+    "lips": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 5
+    },
+    "hair": {
+      "checkedPairs": 1152,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 130
+    },
+    "jersey": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 391
+    },
+    "cap": {
+      "checkedPairs": 864,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 376
+    },
+    "handheld": {
+      "checkedPairs": 1152,
+      "zeroDifferencePairs": 0,
+      "minimumChangedPixels": 148
+    }
+  },
   "assets": [
     {
       "key": "body:rookie:field",
       "path": "src/assets/pixel/pet/body/derived/rookie-field.png",
       "dimensions": "64x64",
-      "visiblePixels": 1003,
+      "visiblePixels": 1521,
       "maxVisibleY": 56,
-      "sha256": "66b98bf1e93c8c3c6cd57e3fb378f0dced85c9153febc88388bec421b264c0c0"
+      "sha256": "55081a83d849e0342b88f7eae76c38932e6d9482431725e1c8ce57b1e4c06c08"
     },
     {
       "key": "body:rookie:sky",
       "path": "src/assets/pixel/pet/body/derived/rookie-sky.png",
       "dimensions": "64x64",
-      "visiblePixels": 1003,
+      "visiblePixels": 1521,
       "maxVisibleY": 56,
-      "sha256": "b424e58ed79bdc099be94bb21c104ec4ed71a9bf9183febcaf1d860d148ed01f"
+      "sha256": "69512e56fb07c85d3ef40ca72980a68c3c865efe0e9050c15b49cb0407966fa0"
     },
     {
       "key": "body:rookie:sunset",
       "path": "src/assets/pixel/pet/body/derived/rookie-sunset.png",
       "dimensions": "64x64",
-      "visiblePixels": 1003,
+      "visiblePixels": 1521,
       "maxVisibleY": 56,
-      "sha256": "f7d05c27ce7284d63fa7c5479a770595b82828325e1aa5b8419aa6228192c37f"
+      "sha256": "f1d2f92fe8a970f3620c8500d5ce37f48daafb1cf00a596477245ad87526b837"
     },
     {
       "key": "body:veteran:field",
       "path": "src/assets/pixel/pet/body/derived/veteran-field.png",
       "dimensions": "64x64",
-      "visiblePixels": 1138,
+      "visiblePixels": 1614,
       "maxVisibleY": 56,
-      "sha256": "f015877b57878b938184fa8aa86ea9b16b86b3bd56587d054eeb0c077972616b"
+      "sha256": "5337cff3516ede55c7ccead32010fb951d6e9e4ed96d3111cc62cdbf5e6d2327"
     },
     {
       "key": "body:veteran:sky",
       "path": "src/assets/pixel/pet/body/derived/veteran-sky.png",
       "dimensions": "64x64",
-      "visiblePixels": 1138,
+      "visiblePixels": 1614,
       "maxVisibleY": 56,
-      "sha256": "e9dc381d3f7eda666a59ad3cb9ed4c2595c4236cbfc4687814152962c5aee1ba"
+      "sha256": "9f2e28f44f432f216561d3aff50cefb75085363d391d7cf8e459133c30a8569e"
     },
     {
       "key": "body:veteran:sunset",
       "path": "src/assets/pixel/pet/body/derived/veteran-sunset.png",
       "dimensions": "64x64",
-      "visiblePixels": 1138,
+      "visiblePixels": 1614,
       "maxVisibleY": 56,
-      "sha256": "1484ef00d70c80fee82612ab5d5021f97aecfa4a120d76871e526244366e7606"
+      "sha256": "9a1e76284430d953465827eabb05ff854fdfba1d40e619f0432d50a578b49850"
     },
     {
       "key": "cap:navy",
       "path": "src/assets/pixel/pet/costume/cap-navy.png",
       "dimensions": "64x64",
-      "visiblePixels": 277,
-      "maxVisibleY": 15,
-      "sha256": "67fcd25eff65617b314ca08ab8be7358e8862138330fceef616434b077a6c59a"
+      "visiblePixels": 397,
+      "maxVisibleY": 17,
+      "sha256": "303b513865eb6499ca7fd42931688c2b8d4ebe48ac58efa669a67f906bc94f5d"
     },
     {
       "key": "eyes:keen",
       "path": "src/assets/pixel/pet/eyes/keen.png",
       "dimensions": "64x64",
-      "visiblePixels": 50,
-      "maxVisibleY": 24,
-      "sha256": "2293884488b01a6a66424fcef14410742bdc39ae21a18b4c4d1e18929d7a774f"
+      "visiblePixels": 66,
+      "maxVisibleY": 27,
+      "sha256": "f6098ee2074e3ffd8e5261d9f21c716f97b3a7c6aab4a4f93e285d46edc1bbc1"
     },
     {
       "key": "eyes:round",
       "path": "src/assets/pixel/pet/eyes/round.png",
       "dimensions": "64x64",
-      "visiblePixels": 50,
-      "maxVisibleY": 24,
-      "sha256": "fc48bec5042cb0f6ffe69b89ed85b6714a4243f1818f5d1f0d9dc1f4cedcb96c"
+      "visiblePixels": 62,
+      "maxVisibleY": 27,
+      "sha256": "85fe69513d9ffdfb9ed1d1f6bb4d4cdfa5f887638d14f62d5b2233953449b041"
     },
     {
       "key": "face:calm",
       "path": "src/assets/pixel/pet/face/calm.png",
       "dimensions": "64x64",
-      "visiblePixels": 19,
+      "visiblePixels": 10,
       "maxVisibleY": 26,
-      "sha256": "155eb7013efc3a2ff33a18679c98d06d3467034b478b8d2a181c9f2134ce4c58"
+      "sha256": "8985a9608256d1bc58512f6c04d813d0b66955caa245cf1f5a782b61d2f9d0f4"
     },
     {
       "key": "face:cheerful",
       "path": "src/assets/pixel/pet/face/cheerful.png",
       "dimensions": "64x64",
-      "visiblePixels": 26,
+      "visiblePixels": 16,
       "maxVisibleY": 26,
-      "sha256": "32800cb7f477867681cecd8865d7faae99bb0289ed6786a95c0022786d886466"
+      "sha256": "f9770e22131c7be74d8382d1e3ffbe852a87d9bc7c9ad3f8cf4ccdb7cac70cc3"
     },
     {
       "key": "hair:curly-crop",
       "path": "src/assets/pixel/pet/hair/curly-crop.png",
       "dimensions": "64x64",
-      "visiblePixels": 311,
-      "maxVisibleY": 28,
-      "sha256": "1690680dbf1e5c8327088740bb86b998021827dad8d350ee51cd4fd939dfb26f"
+      "visiblePixels": 468,
+      "maxVisibleY": 29,
+      "sha256": "c1db2fcef99431b62fc588640c708b5df014748b21ba9ef569c6477ff0885f75"
     },
     {
       "key": "hair:ponytail",
       "path": "src/assets/pixel/pet/hair/ponytail.png",
       "dimensions": "64x64",
-      "visiblePixels": 373,
-      "maxVisibleY": 32,
-      "sha256": "4f3827c5d9bd6f426453b9945135ffacb47e9b849893c4d569f69de6a72538a5"
+      "visiblePixels": 552,
+      "maxVisibleY": 33,
+      "sha256": "9824f6ecd67b535be751586c3b020eac06b50964ee3aada06149c6737afaece9"
     },
     {
       "key": "hair:short-side-part",
       "path": "src/assets/pixel/pet/hair/short-side-part.png",
       "dimensions": "64x64",
-      "visiblePixels": 271,
-      "maxVisibleY": 27,
-      "sha256": "e0ec85d12a9ad977a708756fc57244058b2f11367709c9ea4f9c9f841d485b30"
+      "visiblePixels": 455,
+      "maxVisibleY": 28,
+      "sha256": "1c20bbc759cebfb169f9575b6a591491e65ded8782697a0f96f6082f18e24af2"
     },
     {
       "key": "handheld:ball",
       "path": "src/assets/pixel/pet/costume/handheld-ball.png",
       "dimensions": "64x64",
-      "visiblePixels": 36,
-      "maxVisibleY": 46,
-      "sha256": "9fde63cea3fdfd1652ee2393106237e0cc6b8699bc6697dba275bc1265298cef"
+      "visiblePixels": 48,
+      "maxVisibleY": 47,
+      "sha256": "a5fc6a0e929457f7cd376e2b9ee1d37ca7f94515a6c848531c932ea76af91bd7"
     },
     {
       "key": "handheld:glove",
       "path": "src/assets/pixel/pet/costume/handheld-glove.png",
       "dimensions": "64x64",
-      "visiblePixels": 120,
-      "maxVisibleY": 49,
-      "sha256": "886bc1c0b292840b480d93059f413fb63a326a9315ef43214b9ce43a84aa9cf0"
+      "visiblePixels": 149,
+      "maxVisibleY": 50,
+      "sha256": "19e749c5970315324be65749b06c57ea2e58766a87a289dfc80650f2dde54bb3"
     },
     {
       "key": "jersey:away",
       "path": "src/assets/pixel/pet/costume/jersey-away.png",
       "dimensions": "64x64",
-      "visiblePixels": 355,
+      "visiblePixels": 627,
       "maxVisibleY": 56,
-      "sha256": "dda59bca27babfe9a05ad600135356c6253d72b002c29d93f1c4c9dea16fce0a"
+      "sha256": "527c84e36f380827c77146ebc85f4d7bd573cf553dd0337d4f0510bada01b3a3"
     },
     {
       "key": "jersey:home",
       "path": "src/assets/pixel/pet/costume/jersey-home.png",
       "dimensions": "64x64",
-      "visiblePixels": 359,
+      "visiblePixels": 622,
       "maxVisibleY": 56,
-      "sha256": "4083d8c7053a2c5601ec24c7b2dfd75241b49ff0829b77e6a6a1051ae1fee35c"
+      "sha256": "069527e59e20d9f7bfb787e4a229a11a049cc7dbab362a8fd04d2562cd81794d"
     },
     {
       "key": "lips:neutral",
       "path": "src/assets/pixel/pet/lips/neutral.png",
       "dimensions": "64x64",
-      "visiblePixels": 10,
+      "visiblePixels": 4,
       "maxVisibleY": 30,
-      "sha256": "04ca675b4476bd78f21123b5285b63142ade1dcceb755b321fab9f2e218c7114"
+      "sha256": "b1ff5b6798ccdba310a30e0c89642b3e3821c53e5658c1e87427aca4fc1f7505"
     },
     {
       "key": "lips:smile",
       "path": "src/assets/pixel/pet/lips/smile.png",
       "dimensions": "64x64",
-      "visiblePixels": 27,
-      "maxVisibleY": 33,
-      "sha256": "668bc97323ff48839113e7781910ed1bf9a121fc1435cb3f06e568db577d4f87"
+      "visiblePixels": 6,
+      "maxVisibleY": 31,
+      "sha256": "072aa4b4bbbfca3a8d16db5b175bf5caaed225725779d74fbd9bd46c6df3f915"
     },
     {
       "key": "shadow",
