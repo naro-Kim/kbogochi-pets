@@ -24,6 +24,8 @@ describe("first-session UI", () => {
     fireEvent.change(name, { target: { value: "Kim" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(/Uniform shown in sprite/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Type Tall" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Body type" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Field" }));
     fireEvent.click(screen.getByRole("button", { name: "Ponytail" }));
     fireEvent.click(screen.getByRole("button", { name: "Jersey Away" }));

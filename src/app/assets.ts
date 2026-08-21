@@ -69,6 +69,13 @@ export interface CharacterSpriteSelection {
   frameSize: 64 | 96;
 }
 
+export const SUPPORTED_BODY_TYPE_ID = "body.type-compact" as const;
+
+export function presentationBodyTypeId(bodyTypeId: string): typeof SUPPORTED_BODY_TYPE_ID {
+  if (bodyTypeId === SUPPORTED_BODY_TYPE_ID) return SUPPORTED_BODY_TYPE_ID;
+  return SUPPORTED_BODY_TYPE_ID;
+}
+
 export function getAppearanceSprite(appearance: Appearance): CharacterSpriteSelection {
   if (appearance.costumeSlots.jersey === "costume.jersey-away") {
     return { src: away, assetId: "variant-away", description: "away uniform", frameSize: 64 };
