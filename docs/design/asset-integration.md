@@ -2,7 +2,7 @@
 
 ## Runtime boundary
 
-`src/app/assets.ts` is the frontend's single asset-import and sprite-selection boundary. React components import named collections and selectors from that module instead of constructing asset paths or importing source sheets. `docs/design/asset-manifest.json` remains the canonical inventory and records both delivered prototype collections and missing production layers.
+`src/app/assets.ts` is the frontend's single asset-import and sprite-selection boundary. React components import named collections and selectors from that module instead of constructing asset paths or importing source sheets. `docs/design/asset-manifest.json` remains the canonical inventory and records accepted Phase A prototype layers, exact body-color derivatives, delivered whole-character fallbacks, and remaining production placeholders.
 
 Do not import files under `character/sheets/`, `ui/source/`, `ui/previews/`, `ui/runtime-16/previews/`, `materials/source/`, or `materials/previews/` into application code. Those are generation and review artifacts.
 
@@ -25,9 +25,22 @@ Do not import files under `character/sheets/`, `ui/source/`, `ui/previews/`, `ui
 
 The 64×64 files are rendered at their native frame size. The action files remain 96×96 so bats, balls, gloves, and wider poses are not cropped. `getCharacterSprite` exposes a privacy-safe asset ID and plain-language state description for the semantic preview label.
 
-Only the home/away jersey selection changes the current whole-character preview. Body preset, color, hair, face, eyes, lips, cap, and handheld choices are still saved and named in the UI, but cannot be shown independently until composable assets exist. `bodyTypeId` is fixed to `body.type-compact`; the first-launch UI may hide this one-option control, but setup defaults, saved state, accessible appearance summaries, and composition must still use the compact ID. Compact geometry is baked into each body preset, so this ID intentionally renders no separate overlay. The Setup and Costume previews must retain the visible coverage note; do not imply that a saved option is already represented in the sprite.
+Only the home/away jersey selection changes the current whole-character application preview. The modular body, color, hair, face, eyes, lips, cap, and handheld assets now exist and passed static Phase A QA, but they are not yet wired into the frontend selector. `bodyTypeId` is fixed to `body.type-compact`; the first-launch UI may hide this one-option control, but setup defaults, saved state, accessible appearance summaries, and composition must still use the compact ID. Compact geometry is baked into each body preset, so this ID intentionally renders no separate overlay. Until modular integration and persistence/context tests pass, Setup and Costume previews retain the visible coverage note and whole-character fallback.
 
 `body.type-tall` is a deprecated, non-selectable save-compatibility ID with no accepted visual promise. Normalize it to `body.type-compact` before any asset lookup, show the compact result in Setup, Room, and Costume, and persist compact on the next safe save. Never import or render `pet/body/type-tall.png`; its committed bytes are historical only. Unknown future body-type IDs continue through the normal missing/unsupported fallback path rather than being treated as tall.
+
+### Accepted Phase A lookup
+
+The manifest's `bodyColorDerivativeLookup` is the only body-color path registry. Resolve the exact `(bodyPresetId, colorId)` tuple against its nested keys:
+
+| Body preset | Sunset | Sky | Field |
+|---|---|---|---|
+| `body.preset-rookie` | `src/assets/pixel/pet/body/derived/rookie-sunset.png` | `src/assets/pixel/pet/body/derived/rookie-sky.png` | `src/assets/pixel/pet/body/derived/rookie-field.png` |
+| `body.preset-veteran` | `src/assets/pixel/pet/body/derived/veteran-sunset.png` | `src/assets/pixel/pet/body/derived/veteran-sky.png` | `src/assets/pixel/pet/body/derived/veteran-field.png` |
+
+The canonical source and theme map is `src/assets/pixel/pet/source/base/palette-contract.json` version 1. Runtime imports the manifest's six declared derivative paths; it must not construct a path by trimming ID prefixes, changing case, interpolating names, or applying a CSS/canvas color filter. A missing tuple or missing derivative fails the complete composite atomically to `pet.fallback-silhouette`.
+
+Static asset QA passed 1,728/1,728 legal combinations, 216/216 pairwise values, and 28 reviewed visual rows. The accepted aggregate composite SHA-256 is `e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64`; evidence is in [Appearance Phase A QA](./asset-prompts/appearance-phase-a-qa.md). This proves asset composition, not frontend persistence or packaged UI behavior.
 
 ### UI and room
 
@@ -68,6 +81,7 @@ Every character-facing surface must preserve the compact human chibi silhouette 
 
 - Unsupported but valid appearance choice: show `idle-front.png`, retain the saved IDs, and show the coverage note.
 - Missing/broken required runtime image: show the bounded silhouette at the same logical anchor and report only its stable diagnostic asset ID.
+- The single recognized legacy body type, `body.type-tall`, normalizes to compact before lookup. Any other unknown body type or appearance ID fails closed to the bounded silhouette; do not coerce it to the first option or infer a filename.
 - Unknown training definition: use `actions/sprinting.png` and a semantic “training” description; domain text remains authoritative.
 - Missing icon: keep the visible button/status label and layout; never remove the control or its explanation because an image failed.
 
@@ -76,8 +90,8 @@ The app must remain operable without decorative images. Preloading may avoid vis
 ## Current limitations
 
 - Expressions and costume variants are complete characters, not layer overlays.
-- Only home/away jersey selection has a current visual mapping; the other variable saved appearance categories need the modular files listed in the manifest. Compact is the only supported body type and is implicit in body preset geometry.
-- Phase A remains failed in independent review and base remediation is active. Existing generated files are not accepted merely because they are present; generated-asset manifest statuses stay unchanged until the full family acceptance gate passes.
+- Only home/away jersey selection has a current application mapping. Accepted modular Phase A files and exact body-color derivatives still need frontend composition, context, persistence/reload, and fallback integration. Compact is the only supported body type and is implicit in body preset geometry.
+- Phase A static asset/QA gates passed. The whole-character fallback and appearance coverage note remain required until the modular renderer is the default in Setup, Room, and Costume and the integration gate passes.
 - Action sprites are static key poses, not frame-by-frame animation cycles.
 - No separated room background/decor/furniture/foreground plates exist; the room is assembled from CSS geometry, accepted icons, and material tiles.
 - Dedicated 16×16 drill catalog icons and manifest-defined state-effect strips do not exist.

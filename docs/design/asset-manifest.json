@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "owner": "UX & Pixel Designer",
-  "status": "stage-2-prototype-assets",
+  "status": "phase-a-assets-accepted-prototype",
   "logicalCanvas": { "width": 320, "height": 288, "unit": "logical-px" },
   "roomStage": { "x": 4, "y": 36, "width": 312, "height": 158, "unit": "logical-px" },
   "sourceRoot": "src/assets/pixel",
@@ -19,10 +19,12 @@
       "whole-character prototype silhouettes, poses, expressions, costume variants, and action poses",
       "transparent 16px runtime action, condition, ability, and state icons derived from accepted 32px sources",
       "transparent 32px clubhouse-decor icons",
-      "opaque repeatable clubhouse material tiles"
+      "opaque repeatable clubhouse material tiles",
+      "20 file-backed composable Phase A appearance assets plus six deterministic body-color derivatives",
+      "Phase A static asset QA: 1,728 exhaustive composites, 216/216 pairwise values, and 28 visual review rows"
     ],
     "notDelivered": [
-      "production acceptance of composable compact body-preset, color-remap, face, eyes, lips, hair, jersey, cap, and handheld layers",
+      "frontend modular appearance integration with Setup, Room, Costume, persistence, and fallback proof",
       "multi-frame idle, activity, and completion animation cycles",
       "separated room background, decor, furniture, and foreground plates",
       "dedicated drill catalog icons"
@@ -141,6 +143,39 @@
       "state-effect"
     ]
   },
+  "bodyColorDerivativeLookup": {
+    "status": "delivered-runtime-derivative",
+    "contractVersion": 1,
+    "sourcePaletteContract": "src/assets/pixel/pet/source/base/palette-contract.json",
+    "nativeSize": { "width": 64, "height": 64 },
+    "format": "png",
+    "lookupPolicy": "Resolve by exact bodyPresetId and colorId keys. Runtime must not concatenate, transform, or infer filenames.",
+    "byBodyPresetId": {
+      "body.preset-rookie": {
+        "color.sunset": "src/assets/pixel/pet/body/derived/rookie-sunset.png",
+        "color.sky": "src/assets/pixel/pet/body/derived/rookie-sky.png",
+        "color.field": "src/assets/pixel/pet/body/derived/rookie-field.png"
+      },
+      "body.preset-veteran": {
+        "color.sunset": "src/assets/pixel/pet/body/derived/veteran-sunset.png",
+        "color.sky": "src/assets/pixel/pet/body/derived/veteran-sky.png",
+        "color.field": "src/assets/pixel/pet/body/derived/veteran-field.png"
+      }
+    }
+  },
+  "phaseAAcceptance": {
+    "assetQaStatus": "pass",
+    "runtimeIntegrationStatus": "pending",
+    "evidenceCommits": ["a49566dfd0454ef239edb47631fe38efb0702b10", "f2b4a5db1f4a961f9a05b5d3129449da91cc9f08"],
+    "evidenceDocument": "docs/design/asset-prompts/appearance-phase-a-qa.md",
+    "machineSummary": "src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json",
+    "validatedCombinations": 1728,
+    "requiredPairwiseValues": 216,
+    "coveredPairwiseValues": 216,
+    "visualReviewRows": 28,
+    "aggregateCompositeSha256": "e7903f0f19b29aac3ce467bb228dda94fdec9ab9dac5d6cd38c91282ed714f64",
+    "fallbackPolicy": "Keep the whole-character fallback and appearance coverage note until modular Setup, Room, and Costume integration plus persistence/reload and failure-path tests pass."
+  },
   "appearanceSlots": {
     "bodyPresetId": ["body.preset-rookie", "body.preset-veteran"],
     "bodyTypeId": ["body.type-compact"],
@@ -231,8 +266,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "pet.fallback-silhouette",
@@ -258,8 +293,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "body.preset-veteran",
@@ -271,8 +306,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "body.type-compact",
@@ -300,7 +335,7 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
+      "status": "rejected-deprecated-legacy",
       "source": "historical-committed-draft",
       "lifecycle": "deprecated-legacy",
       "selectable": false,
@@ -318,8 +353,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "color.sky",
@@ -331,8 +366,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "color.field",
@@ -344,8 +379,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "hair.short-side-part",
@@ -358,8 +393,8 @@
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "hair.curly-crop",
@@ -372,8 +407,8 @@
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "hair.ponytail",
@@ -386,8 +421,8 @@
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "face.cheerful",
@@ -399,8 +434,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "face.calm",
@@ -412,8 +447,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "eyes.round",
@@ -425,8 +460,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "eyes.keen",
@@ -438,8 +473,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "lips.smile",
@@ -451,8 +486,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "lips.neutral",
@@ -464,8 +499,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.jersey-home",
@@ -477,8 +512,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.jersey-away",
@@ -490,8 +525,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.cap-navy",
@@ -503,8 +538,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.cap-none",
@@ -516,7 +551,7 @@
       "palette": "none",
       "frames": 0,
       "format": "none",
-      "status": "placeholder",
+      "status": "accepted-intentional-no-render",
       "source": "intentional-no-render"
     },
     {
@@ -529,8 +564,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.handheld-ball",
@@ -542,8 +577,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "costume.handheld-none",
@@ -555,7 +590,7 @@
       "palette": "none",
       "frames": 0,
       "format": "none",
-      "status": "placeholder",
+      "status": "accepted-intentional-no-render",
       "source": "intentional-no-render"
     },
     {
