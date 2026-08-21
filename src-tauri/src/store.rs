@@ -318,7 +318,9 @@ impl SaveStore {
                 }),
             ),
             Ok(CurrentSave::Missing) | Ok(CurrentSave::Corrupt(_)) => (None, None),
-            Ok(CurrentSave::IncompatibleNewer(_)) => (None, Some(CandidateSource::Primary)),
+            Ok(CurrentSave::IncompatibleNewer(_)) => {
+                return reset_io_error(false, "reset.incompatible-newer")
+            }
             Err(_) => return reset_io_error(true, "reset.io-error"),
         };
         if let Some(expected) = request.expected_revision {
@@ -1598,5 +1600,59 @@ mod tests {
             .completion_receipts
             .iter()
             .any(|receipt| receipt.activity_id == "activity-00"));
+    }
+
+    #[test]
+    fn reset_refuses_incompatible_newer_save_without_mutating_any_sibling_bytes() {
+        let directory = tempfile::tempdir().unwrap();
+        let newer_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .join("docs/contracts/save/fixtures/v1/invalid/newer-save.json");
+        let newer_bytes = fs::read(newer_path).unwrap();
+        fs::write(directory.path().join(PRIMARY_FILE), &newer_bytes).unwrap();
+        fs::write(directory.path().join(TEMPORARY_FILE), b"temporary-sentinel").unwrap();
+        fs::write(directory.path().join(BACKUP_FILE), b"backup-sentinel").unwrap();
+
+        let before = disk_bytes(directory.path());
+        let response = store(directory.path()).reset(ResetSaveRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "reset_save".into(),
+            transition_id: "reset-newer-refused".into(),
+            expected_revision: None,
+            confirmation: "user-confirmed-reset".into(),
+        });
+
+        assert!(matches!(
+            response,
+            ResetSaveResponse::IoError {
+                retryable: false,
+                message_id: "reset.incompatible-newer",
+                ..
+            }
+        ));
+        assert_eq!(disk_bytes(directory.path()), before);
+    }
+
+    #[test]
+    fn reset_still_quarantines_a_corrupt_primary() {
+        let directory = tempfile::tempdir().unwrap();
+        let corrupt_bytes = b"truncated{";
+        fs::write(directory.path().join(PRIMARY_FILE), corrupt_bytes).unwrap();
+
+        let response = store(directory.path()).reset(ResetSaveRequest {
+            contract_version: CONTRACT_VERSION,
+            command: "reset_save".into(),
+            transition_id: "reset-corrupt-confirmed".into(),
+            expected_revision: None,
+            confirmation: "user-confirmed-reset".into(),
+        });
+
+        assert!(matches!(response, ResetSaveResponse::Reset { .. }));
+        assert!(!directory.path().join(PRIMARY_FILE).exists());
+        assert_eq!(
+            fs::read(directory.path().join(QUARANTINE_FILE)).unwrap(),
+            corrupt_bytes
+        );
     }
 }
