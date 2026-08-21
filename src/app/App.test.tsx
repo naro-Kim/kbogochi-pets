@@ -47,4 +47,17 @@ describe("first-session UI", () => {
     render(<App />);
     expect(await screen.findByRole("button", { name: "Reset save…" })).toBeInTheDocument();
   });
+  it("replaces every mutation control with safe status and exit actions after an uncertain Eat horizon", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const base = { ...emptySnapshot(), revision: 2, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
+    let commits = 0;
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: base }), commit: async () => { commits += 1; return { tag: "retryHorizonExceeded", snapshot: base, ledgerFloorRevision: 2 }; } } });
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Eat" }));
+    expect(await screen.findByRole("heading", { name: "Save outcome is uncertain" })).toBeInTheDocument();
+    for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload save status" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Exit" })).toBeEnabled();
+    expect(commits).toBe(1);
+  });
 });

@@ -38,6 +38,23 @@ describe("application transition recovery", () => {
     expect(useAppStore.getState().pendingTransition?.kind).toBe("createPet");
   });
 
+  it("retains and retries a retryable native I/O response with the identical intent", async () => {
+    const calls: Parameters<NativeAdapter["commit"]>[] = [];
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const saved = snapshot({ pet: created.value, activeActivity: null, completionReceipts: [] }, 1);
+    const adapter: NativeAdapter = {
+      load: async () => ({ tag: "missing" }),
+      commit: async (...args) => { calls.push(args); return calls.length === 1 ? { tag: "ioError", retryable: true, messageId: "save.write-retry" } : { tag: "committed", snapshot: saved, outcome: null }; },
+      reset: noReset
+    };
+    resetStore(adapter);
+    await expect(useAppStore.getState().createPet("Kim", DEFAULT_APPEARANCE)).resolves.toBe("save-uncertain");
+    expect(useAppStore.getState()).toMatchObject({ busy: false, pendingTransition: { kind: "createPet" } });
+    await expect(useAppStore.getState().createPet("Different", DEFAULT_APPEARANCE)).resolves.toBeNull();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual(calls[0]);
+  });
+
   it("reloads and re-evaluates a revision conflict instead of overwriting it", async () => {
     const calls: Parameters<NativeAdapter["commit"]>[] = [];
     const reloaded = snapshot(emptySnapshot().game, 4);
@@ -55,7 +72,7 @@ describe("application transition recovery", () => {
     expect(useAppStore.getState().snapshot?.revision).toBe(5);
   });
 
-  it("does not replay uncertain immediate care beyond the retry horizon", async () => {
+  it("moves an expired Eat request into mutation-blocking uncertain recovery", async () => {
     const pet = initialPet("Kim"); if (!pet.ok) throw new Error("fixture");
     const base = snapshot({ pet: pet.value, activeActivity: null, completionReceipts: [] }, 2);
     const proposal = applyEat(base); if (!proposal.ok) throw new Error("fixture");
@@ -65,8 +82,36 @@ describe("application transition recovery", () => {
     await expect(useAppStore.getState().eat()).resolves.toBe("save-uncertain");
     expect(calls).toBe(1);
     expect(useAppStore.getState().pendingTransition).toBeNull();
+    expect(useAppStore.getState()).toMatchObject({ view: "recovery", recovery: { tag: "uncertainImmediate", action: "eat" } });
     expect(useAppStore.getState().snapshot?.game).toEqual(base.game);
     expect(proposal.value.pet?.conditions.energy).toBeGreaterThan(base.game.pet!.conditions.energy);
+    await expect(useAppStore.getState().eat()).resolves.toBe("save-uncertain");
+    await expect(useAppStore.getState().start(DRILLS[0])).resolves.toBe("save-uncertain");
+    expect(calls).toBe(1);
+  });
+
+  it("moves an expired Costume request into uncertain recovery without replay", async () => {
+    const pet = initialPet("Kim"); if (!pet.ok) throw new Error("fixture");
+    const base = snapshot({ pet: pet.value, activeActivity: null, completionReceipts: [] }, 2);
+    const appearance = { ...pet.value.appearance, costumeSlots: { ...pet.value.appearance.costumeSlots, cap: "costume.cap-none" } };
+    let commits = 0; let loads = 0;
+    const adapter: NativeAdapter = {
+      load: async () => { loads += 1; return { tag: "ready", snapshot: base }; },
+      commit: async () => { commits += 1; return { tag: "retryHorizonExceeded", snapshot: base, ledgerFloorRevision: 2 }; },
+      reset: noReset
+    };
+    resetStore(adapter); useAppStore.setState({ snapshot: base, view: "room" });
+    await expect(useAppStore.getState().updateAppearance(appearance)).resolves.toBe("save-uncertain");
+    expect(useAppStore.getState()).toMatchObject({ view: "recovery", recovery: { tag: "uncertainImmediate", action: "appearance" } });
+    await expect(useAppStore.getState().updateAppearance(DEFAULT_APPEARANCE)).resolves.toBe("save-uncertain");
+    expect(commits).toBe(1);
+    await useAppStore.getState().refreshRecovery();
+    expect(loads).toBe(1);
+    expect(commits).toBe(1);
+    expect(useAppStore.getState()).toMatchObject({ view: "recovery", recovery: { tag: "uncertainImmediate", action: "appearance" }, snapshot: { revision: 2 } });
+    await useAppStore.getState().bootstrap();
+    expect(loads).toBe(2);
+    expect(useAppStore.getState()).toMatchObject({ view: "recovery", recovery: { tag: "uncertainImmediate" } });
   });
 
   it("accepts an expired start retry only when its durable activity is present", async () => {

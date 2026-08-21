@@ -8,7 +8,8 @@ export type RecoveryState =
   | { tag: "corrupt"; messageId: string }
   | { tag: "incompatibleNewer"; messageId: string }
   | { tag: "ioError"; messageId: string; retryable: boolean }
-  | { tag: "writerOwnershipUnavailable"; messageId: string; mode: "readOnly" | "fatal" };
+  | { tag: "writerOwnershipUnavailable"; messageId: string; mode: "readOnly" | "fatal" }
+  | { tag: "uncertainImmediate"; messageId: string; action: "eat" | "appearance" };
 type IntentAction =
   | { tag: "createPet" }
   | { tag: "start"; definition: ActivityDefinition }
@@ -31,7 +32,8 @@ interface AppStore {
   recovery: RecoveryState | null; recoveredNotice: string | null; pendingTransition: PendingTransition | null;
   bootstrap(): Promise<void>; createPet(name: string, appearance: Appearance): Promise<DomainError | null>;
   start(definition: ActivityDefinition): Promise<DomainError | null>; resolve(): Promise<DomainError | null>; eat(): Promise<DomainError | null>;
-  acknowledge(activityId: string): Promise<DomainError | null>; updateAppearance(appearance: Appearance): Promise<DomainError | null>; reset(): Promise<void>;
+  acknowledge(activityId: string): Promise<DomainError | null>; updateAppearance(appearance: Appearance): Promise<DomainError | null>;
+  refreshRecovery(): Promise<void>; reset(): Promise<void>;
 }
 const id = () => `transition-${crypto.randomUUID()}`;
 const clock = () => new Date();
@@ -93,7 +95,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     } finally {
       set({ busy: false });
     }
-    if (result.tag === "transportError") {
+    if (result.tag === "transportError" || (result.tag === "ioError" && result.retryable === true)) {
       set({ error: result.messageId });
       return "save-uncertain";
     }
@@ -103,7 +105,10 @@ export const useAppStore = create<AppStore>((set, get) => {
     }
     if (result.tag === "retryHorizonExceeded") {
       const applied = isDurablyApplied(result.snapshot, intent.postcondition);
-      set({ pendingTransition: null, snapshot: result.snapshot, view: result.snapshot.game.pet ? "room" : "setup", error: applied ? null : "save.retry-horizon-uncertain" });
+      const uncertainImmediate = !applied && intent.postcondition.tag === "unsafeImmediate" && (intent.action.tag === "eat" || intent.action.tag === "appearance")
+        ? { tag: "uncertainImmediate" as const, messageId: "save.retry-horizon-uncertain", action: intent.action.tag }
+        : null;
+      set({ pendingTransition: null, snapshot: result.snapshot, view: uncertainImmediate ? "recovery" : result.snapshot.game.pet ? "room" : "setup", recovery: uncertainImmediate, error: applied ? null : "save.retry-horizon-uncertain" });
       return applied ? null : "save-uncertain";
     }
     if (result.tag === "revisionConflict") {
@@ -123,9 +128,11 @@ export const useAppStore = create<AppStore>((set, get) => {
   };
   const begin = (kind: TransitionKind, base: SaveSnapshot, proposedGame: GameState, action: IntentAction) => runIntent(makeIntent(kind, base, proposedGame, action));
   const retryPending = () => get().pendingTransition ? runIntent(get().pendingTransition!) : null;
+  const mutationBlocked = () => get().recovery?.tag === "uncertainImmediate";
   return {
     adapter: createAdapter(), view: "booting", snapshot: null, error: null, readOnly: false, busy: false, recovery: null, recoveredNotice: null, pendingTransition: null,
     async bootstrap() {
+      if (get().recovery?.tag === "uncertainImmediate") { await get().refreshRecovery(); return; }
       set({ busy: true, error: null });
       let result;
       try { result = await get().adapter.load(); } catch { result = { tag: "ioError" as const, messageId: "native.load-unavailable", retryable: true }; }
@@ -143,35 +150,55 @@ export const useAppStore = create<AppStore>((set, get) => {
       set({ view: "recovery", snapshot: null, busy: false, error: recovery.messageId, readOnly: recovery.tag === "writerOwnershipUnavailable" && recovery.mode === "readOnly", recovery });
     },
     async createPet(name, appearance) {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const candidate = initialPet(name, appearance); if (!candidate.ok) return candidate.error;
       const base = get().snapshot ?? empty(); return begin("createPet", base, { ...base.game, pet: candidate.value }, { tag: "createPet" });
     },
     async start(definition) {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const snapshot = get().snapshot; if (!snapshot) return "pet-missing";
       const candidate = startActivity(snapshot, definition, clock()); return candidate.ok ? begin("startActivity", snapshot, candidate.value, { tag: "start", definition }) : candidate.error;
     },
     async resolve() {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const snapshot = get().snapshot; if (!snapshot) return "pet-missing";
       const candidate = resolveActivity(snapshot, clock()); return candidate.ok ? begin("resolveActivity", snapshot, candidate.value, { tag: "resolve" }) : candidate.error;
     },
     async eat() {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const snapshot = get().snapshot; if (!snapshot) return "pet-missing";
       const candidate = applyEat(snapshot); return candidate.ok ? begin("applyImmediateCare", snapshot, candidate.value, { tag: "eat" }) : candidate.error;
     },
     async acknowledge(activityId) {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const snapshot = get().snapshot; if (!snapshot) return "pet-missing";
       const candidate = acknowledgeReceipt(snapshot, activityId, clock()); return candidate.ok ? begin("acknowledgeCompletion", snapshot, candidate.value, { tag: "acknowledge", activityId }) : candidate.error;
     },
     async updateAppearance(appearance) {
+      if (mutationBlocked()) return "save-uncertain";
       const retry = retryPending(); if (retry) return retry;
       const snapshot = get().snapshot; if (!snapshot?.game.pet) return "pet-missing";
       if (snapshot.game.completionReceipts.some((receipt) => !receipt.acknowledgedAt)) return "completion-receipt-pending";
       return begin("updateAppearance", snapshot, { ...snapshot.game, pet: { ...snapshot.game.pet, appearance } }, { tag: "appearance", appearance });
+    },
+    async refreshRecovery() {
+      const current = get().recovery;
+      if (current?.tag !== "uncertainImmediate") { await get().bootstrap(); return; }
+      set({ busy: true, error: null });
+      try {
+        const result = await get().adapter.load();
+        if (result.tag === "ready" || result.tag === "recovered") {
+          set({ snapshot: result.snapshot, view: "recovery", recovery: current, error: current.messageId, recoveredNotice: result.tag === "recovered" ? result.messageId ?? "save.recovered" : null });
+        } else {
+          set({ error: result.tag === "missing" ? "save.missing-after-uncertain-write" : result.messageId ?? result.tag });
+        }
+      } catch { set({ error: "native.load-unavailable" }); }
+      finally { set({ busy: false }); }
     },
     async reset() {
       if (get().recovery?.tag !== "corrupt") return;
