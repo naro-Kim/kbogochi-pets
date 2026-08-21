@@ -2,6 +2,7 @@ node_modules/
 dist/
 .pnpm-store/
 .omc/state/
+.omc/project-memory.json
 *.tsbuildinfo
 coverage/
 .DS_Store
