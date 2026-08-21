@@ -33,7 +33,7 @@ export function startActivity(snapshot: SaveSnapshot, definition: ActivityDefini
   if (game.pet.conditions.health < (definition.minConditions.health ?? 0)) return { ok: false, error: "eligibility-health" };
   if (game.pet.conditions.energy < (definition.minConditions.energy ?? 0)) return { ok: false, error: "eligibility-energy" };
   const next = clone(game); const startedAt = nowUtc(now);
-  next.activeActivity = { id: `activity-${crypto.randomUUID()}`, kind: definition.kind, definitionId: definition.id, definitionVersion: 1, startedAt, completesAt: nowUtc(new Date(now.getTime() + definition.durationMs)), plannedOutcome: clone(definition.outcome) };
+  next.activeActivity = { id: `activity-${crypto.randomUUID()}`, kind: definition.kind, definitionId: definition.id, definitionVersion: definition.definitionVersion, startedAt, completesAt: nowUtc(new Date(now.getTime() + definition.durationMs)), plannedOutcome: clone(definition.outcome) };
   return { ok: true, value: next };
 }
 function applyOutcome(pet: Pet, requested: ActivityOutcome) {

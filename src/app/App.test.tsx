@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { App } from "./App";
 import { useAppStore } from "./store";
 import type { NativeAdapter } from "../platform/adapter";
+import { DRILLS } from "../domain/catalog";
+import { emptySnapshot, initialPet, startActivity } from "../domain/game";
 
 const adapter: NativeAdapter = {
   load: async () => ({ tag: "missing" }),
@@ -13,7 +15,7 @@ const adapter: NativeAdapter = {
 describe("first-session UI", () => {
   beforeEach(() => {
     localStorage.clear();
-    useAppStore.setState({ adapter, view: "booting", snapshot: null, error: null, readOnly: false, busy: false });
+    useAppStore.setState({ adapter, view: "booting", snapshot: null, error: null, readOnly: false, busy: false, recovery: null, recoveredNotice: null, pendingTransition: null });
   });
   it("keeps creation disabled until a valid name and then reaches the room", async () => {
     render(<App />);
@@ -25,5 +27,24 @@ describe("first-session UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create pet" }));
     await waitFor(() => expect(screen.getByTestId("action-train")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Eat" })).toBeEnabled();
+  });
+  it("disables every mutation while an activity is active but leaves status accessible", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const base = { ...emptySnapshot(), revision: 1, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
+    const active = startActivity(base, DRILLS[0], new Date("2030-01-01T00:00:00Z")); if (!active.ok) throw new Error("fixture");
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: { ...base, game: active.value } }) } });
+    render(<App />);
+    for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) expect(await screen.findByRole("button", { name })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Ability details" })).toBeEnabled();
+  });
+  it("only exposes destructive reset for an explicitly corrupt save", async () => {
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "incompatibleNewer", messageId: "save.newer" }) } });
+    const { unmount } = render(<App />);
+    expect(await screen.findByRole("heading", { name: "Save needs an upgrade" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset save…" })).not.toBeInTheDocument();
+    unmount();
+    useAppStore.setState({ view: "booting", adapter: { ...adapter, load: async () => ({ tag: "corrupt", messageId: "save.corrupt" }) } });
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "Reset save…" })).toBeInTheDocument();
   });
 });

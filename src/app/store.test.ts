@@ -1,0 +1,80 @@
+import { DEFAULT_APPEARANCE, DRILLS } from "../domain/catalog";
+import { applyEat, emptySnapshot, initialPet } from "../domain/game";
+import type { SaveSnapshot } from "../domain/types";
+import type { NativeAdapter } from "../platform/adapter";
+import { useAppStore } from "./store";
+
+const snapshot = (game = emptySnapshot().game, revision = 0): SaveSnapshot => ({ ...emptySnapshot(), revision, game });
+const noReset: NativeAdapter["reset"] = async () => ({ tag: "reset" });
+function resetStore(adapter: NativeAdapter) {
+  useAppStore.setState({ adapter, view: "setup", snapshot: null, error: null, readOnly: false, busy: false, recovery: null, recoveredNotice: null, pendingTransition: null });
+}
+
+describe("application transition recovery", () => {
+  it("retries a lost first-save response with the byte-identical retained intent", async () => {
+    const calls: Parameters<NativeAdapter["commit"]>[] = [];
+    const created = initialPet("Kim", DEFAULT_APPEARANCE); if (!created.ok) throw new Error("fixture");
+    const saved = snapshot({ ...emptySnapshot().game, pet: created.value }, 1);
+    const adapter: NativeAdapter = {
+      load: async () => ({ tag: "missing" }),
+      commit: async (...args) => { calls.push(args); return calls.length === 1 ? { tag: "transportError", messageId: "lost" } : { tag: "alreadyCommitted", snapshot: saved, committed: { revision: 1, writtenAt: saved.writtenAt, game: saved.game, outcome: null } }; },
+      reset: noReset
+    };
+    resetStore(adapter);
+    await expect(useAppStore.getState().createPet("Kim", DEFAULT_APPEARANCE)).resolves.toBe("save-uncertain");
+    expect(useAppStore.getState().busy).toBe(false);
+    expect(useAppStore.getState().pendingTransition).not.toBeNull();
+    await expect(useAppStore.getState().createPet("Changed draft", DEFAULT_APPEARANCE)).resolves.toBeNull();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual(calls[0]);
+    expect(useAppStore.getState().pendingTransition).toBeNull();
+  });
+
+  it("clears busy but retains the uncertain intent when an adapter rejects", async () => {
+    const adapter: NativeAdapter = { load: async () => ({ tag: "missing" }), commit: async () => { throw new Error("disconnected"); }, reset: noReset };
+    resetStore(adapter);
+    await expect(useAppStore.getState().createPet("Kim", DEFAULT_APPEARANCE)).resolves.toBe("save-uncertain");
+    expect(useAppStore.getState()).toMatchObject({ busy: false, error: "native.commit-unavailable" });
+    expect(useAppStore.getState().pendingTransition?.kind).toBe("createPet");
+  });
+
+  it("reloads and re-evaluates a revision conflict instead of overwriting it", async () => {
+    const calls: Parameters<NativeAdapter["commit"]>[] = [];
+    const reloaded = snapshot(emptySnapshot().game, 4);
+    const adapter: NativeAdapter = {
+      load: async () => ({ tag: "missing" }),
+      commit: async (...args) => { calls.push(args); return calls.length === 1 ? { tag: "revisionConflict", snapshot: reloaded } : { tag: "committed", outcome: null, snapshot: { ...reloaded, revision: 5, game: args[3] } }; },
+      reset: noReset
+    };
+    resetStore(adapter);
+    await expect(useAppStore.getState().createPet("Kim", DEFAULT_APPEARANCE)).resolves.toBeNull();
+    expect(calls).toHaveLength(2);
+    expect(calls[0][1]).toBe(0);
+    expect(calls[1][1]).toBe(4);
+    expect(calls[1][4]).not.toBe(calls[0][4]);
+    expect(useAppStore.getState().snapshot?.revision).toBe(5);
+  });
+
+  it("does not replay uncertain immediate care beyond the retry horizon", async () => {
+    const pet = initialPet("Kim"); if (!pet.ok) throw new Error("fixture");
+    const base = snapshot({ pet: pet.value, activeActivity: null, completionReceipts: [] }, 2);
+    const proposal = applyEat(base); if (!proposal.ok) throw new Error("fixture");
+    let calls = 0;
+    const adapter: NativeAdapter = { load: async () => ({ tag: "ready", snapshot: base }), commit: async () => { calls += 1; return { tag: "retryHorizonExceeded", snapshot: base, ledgerFloorRevision: 2 }; }, reset: noReset };
+    resetStore(adapter); useAppStore.setState({ snapshot: base, view: "room" });
+    await expect(useAppStore.getState().eat()).resolves.toBe("save-uncertain");
+    expect(calls).toBe(1);
+    expect(useAppStore.getState().pendingTransition).toBeNull();
+    expect(useAppStore.getState().snapshot?.game).toEqual(base.game);
+    expect(proposal.value.pet?.conditions.energy).toBeGreaterThan(base.game.pet!.conditions.energy);
+  });
+
+  it("accepts an expired start retry only when its durable activity is present", async () => {
+    const pet = initialPet("Kim"); if (!pet.ok) throw new Error("fixture");
+    const base = snapshot({ pet: pet.value, activeActivity: null, completionReceipts: [] }, 2);
+    const adapter: NativeAdapter = { load: async () => ({ tag: "ready", snapshot: base }), commit: async (_kind, _revision, _precondition, game) => ({ tag: "retryHorizonExceeded", snapshot: { ...base, revision: 3, game }, ledgerFloorRevision: 3 }), reset: noReset };
+    resetStore(adapter); useAppStore.setState({ snapshot: base, view: "room" });
+    await expect(useAppStore.getState().start(DRILLS[0])).resolves.toBeNull();
+    expect(useAppStore.getState().snapshot?.game.activeActivity?.definitionVersion).toBe(DRILLS[0].definitionVersion);
+  });
+});

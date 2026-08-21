@@ -1,7 +1,7 @@
 import type { AppliedOutcome, GameState, SaveSnapshot, TransitionKind } from "../domain/types";
 import { emptySnapshot, nowUtc } from "../domain/game";
 
-export type LoadResult = { tag: "missing" } | { tag: "ready" | "recovered"; snapshot: SaveSnapshot } | { tag: "corrupt" | "incompatibleNewer" | "ioError" | "writerOwnershipUnavailable"; messageId?: string; mode?: "readOnly" | "fatal" };
+export type LoadResult = { tag: "missing" } | { tag: "ready" | "recovered"; snapshot: SaveSnapshot; messageId?: string } | { tag: "corrupt" | "incompatibleNewer" | "ioError" | "writerOwnershipUnavailable"; messageId?: string; mode?: "readOnly" | "fatal"; retryable?: boolean };
 export interface StructuralPrecondition { petId: string | null; activeActivityId: string | null; receiptActivityId: string | null }
 export interface CommittedTransitionResult { revision: number; writtenAt: string; game: GameState; outcome: AppliedOutcome | null }
 export type CommitResult =
@@ -12,7 +12,8 @@ export type CommitResult =
   | { tag: "preconditionFailed"; snapshot: SaveSnapshot; reason: string }
   | { tag: "capacityError"; resource: "saveBytes" | "completionReceipts" | "commitLedger"; messageId: string }
   | { tag: "invalidPayload" | "ioError"; messageId: string; retryable?: boolean }
-  | { tag: "writerOwnershipUnavailable"; mode: "readOnly" | "fatal"; messageId: string };
+  | { tag: "writerOwnershipUnavailable"; mode: "readOnly" | "fatal"; messageId: string }
+  | { tag: "transportError"; messageId: string };
 export type ResetResult = { tag: "reset" } | { tag: "ioError" | "writerOwnershipUnavailable"; messageId?: string; mode?: "readOnly" | "fatal" };
 export interface NativeAdapter { load(): Promise<LoadResult>; commit(kind: TransitionKind, expectedRevision: number, precondition: StructuralPrecondition, game: GameState, transitionId: string): Promise<CommitResult>; reset(): Promise<ResetResult> }
 
@@ -43,16 +44,29 @@ function tauriInvoke(): TauriInvoke | undefined {
 }
 export function listenForNativeResume(handler: () => void): () => void {
   const host = window as Window & { __TAURI__?: { event?: { listen?: TauriListen } } };
+  let active = true;
   let unlisten: NativeUnlisten | undefined;
-  void host.__TAURI__?.event?.listen?.("native-resume", handler).then((listener) => { unlisten = listener; });
-  return () => unlisten?.();
+  void host.__TAURI__?.event?.listen?.("native-resume", handler).then((listener) => {
+    if (active) unlisten = listener;
+    else listener();
+  }).catch(() => undefined);
+  return () => { active = false; unlisten?.(); };
 }
 export function createAdapter(): NativeAdapter {
   const invoke = tauriInvoke();
   if (!invoke) return memoryAdapter;
   return {
-    load: () => invoke<LoadResult>("load_save", { request: { contractVersion: 1, command: "load_save" } }),
-    commit: (kind, expectedRevision, precondition, game, transitionId) => invoke<CommitResult>("commit_transition", { request: { contractVersion: 1, command: "commit_transition", kind, expectedRevision, transitionId, precondition, proposedGame: game } }),
-    reset: () => invoke<ResetResult>("reset_save", { request: { contractVersion: 1, command: "reset_save", transitionId: crypto.randomUUID(), expectedRevision: null, confirmation: "user-confirmed-reset" } })
+    load: async () => {
+      try { return await invoke<LoadResult>("load_save", { request: { contractVersion: 1, command: "load_save" } }); }
+      catch { return { tag: "ioError", messageId: "native.load-unavailable", retryable: true }; }
+    },
+    commit: async (kind, expectedRevision, precondition, game, transitionId) => {
+      try { return await invoke<CommitResult>("commit_transition", { request: { contractVersion: 1, command: "commit_transition", kind, expectedRevision, transitionId, precondition, proposedGame: game } }); }
+      catch { return { tag: "transportError", messageId: "native.commit-unavailable" }; }
+    },
+    reset: async () => {
+      try { return await invoke<ResetResult>("reset_save", { request: { contractVersion: 1, command: "reset_save", transitionId: crypto.randomUUID(), expectedRevision: null, confirmation: "user-confirmed-reset" } }); }
+      catch { return { tag: "ioError", messageId: "native.reset-unavailable" }; }
+    }
   };
 }

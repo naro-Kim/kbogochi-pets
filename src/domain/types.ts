@@ -36,12 +36,12 @@ export interface CompletionReceipt { activityId: string; definitionId: string; r
 export interface GameState { pet: Pet | null; activeActivity: TimedActivity | null; completionReceipts: CompletionReceipt[] }
 export interface SaveSnapshot { schemaVersion: 1; revision: number; writtenAt: string; ledgerFloorRevision: number; commitLedger: unknown[]; game: GameState }
 export interface ActivityDefinition {
-  id: string; kind: ActivityKind; category: string; title: string; description: string;
+  id: string; definitionVersion: number; kind: ActivityKind; category: string; title: string; description: string;
   durationMs: number; minConditions: Partial<Conditions>; outcome: ActivityOutcome;
 }
 export type DomainError =
   | "pet-missing" | "name-invalid" | "activity-active" | "activity-missing" | "activity-not-complete"
-  | "completion-receipt-pending" | "eligibility-health" | "eligibility-energy" | "save-read-only";
+  | "completion-receipt-pending" | "eligibility-health" | "eligibility-energy" | "save-read-only" | "save-uncertain";
 export type DomainResult<T> = { ok: true; value: T } | { ok: false; error: DomainError };
 
 export const CONDITION_KEYS: ConditionKey[] = ["health", "mood", "energy"];
