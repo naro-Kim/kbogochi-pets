@@ -238,6 +238,11 @@ legend {
   background: var(--color-cream);
 }
 
+.room-surface {
+  position: absolute;
+  inset: 0;
+}
+
 .action-rail {
   position: absolute;
   top: 4px;
@@ -355,6 +360,20 @@ legend {
   line-height: 8px;
 }
 
+.clubhouse .activity-lock-note {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 82;
+  padding: 2px 4px;
+  border: var(--outline-pixel);
+  color: var(--color-ink);
+  background: var(--color-sun);
+  font-size: var(--font-size-ui);
+  font-weight: 800;
+  line-height: var(--line-height-ui);
+}
+
 .clubhouse .pet-preview {
   position: absolute;
   top: 52px;
@@ -382,8 +401,8 @@ legend {
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  font-size: 7px;
-  line-height: 9px;
+  font-size: var(--font-size-ui);
+  line-height: var(--line-height-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -395,7 +414,7 @@ legend {
   display: grid;
   width: 312px;
   height: 62px;
-  grid-template-columns: 164px 138px;
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
   border: var(--outline-pixel);
@@ -468,7 +487,21 @@ legend {
 
 .modal-content {
   min-height: 0;
+  flex: 1 1 auto;
   overflow: auto;
+}
+
+.modal-actions {
+  display: flex;
+  min-height: 27px;
+  align-items: end;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding-top: 6px;
+  border-top: var(--outline-pixel);
+  margin-top: 5px;
+  background: var(--color-paper);
 }
 
 .icon-button {

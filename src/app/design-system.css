@@ -182,14 +182,14 @@ input:focus-visible {
 .condition-meter {
   --meter-color: var(--color-teal);
   display: grid;
-  grid-template-columns: 10px 33px 1fr 18px;
+  grid-template-columns: 10px 39px 1fr 20px;
   align-items: center;
   gap: 3px;
   min-width: 0;
   color: var(--color-ink);
-  font-size: 6px;
+  font-size: var(--font-size-ui);
   font-weight: 800;
-  line-height: 8px;
+  line-height: var(--line-height-ui);
   text-transform: uppercase;
 }
 

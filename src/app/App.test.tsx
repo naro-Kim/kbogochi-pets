@@ -39,6 +39,7 @@ describe("first-session UI", () => {
     expect(costume).toBeEnabled();
     expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Position · 5 stats" })).toBeEnabled();
+    expect(screen.getByText("An activity is already in progress.")).toBeVisible();
     expect(screen.getAllByRole("progressbar")).toHaveLength(3);
     fireEvent.click(costume);
     expect(screen.getByRole("dialog", { name: "Costume" })).toBeInTheDocument();
@@ -62,11 +63,50 @@ describe("first-session UI", () => {
     useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: saved }) } });
     render(<App />);
     expect(await screen.findByRole("dialog", { name: "Result ready" })).toBeInTheDocument();
+    const roomSurface = screen.getByTestId("room-surface");
+    expect(roomSurface).toHaveAttribute("inert");
+    expect(roomSurface).toHaveAttribute("aria-hidden", "true");
     for (const name of ["Train", "Eat", "Play", "Rest", "Costume"]) {
-      expect(screen.getByRole("button", { name })).toBeDisabled();
+      expect(screen.getByRole("button", { name, hidden: true })).toBeDisabled();
     }
-    expect(screen.getByRole("button", { name: "Pitching · 5 stats" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pitching · 5 stats", hidden: true })).toBeEnabled();
+    const continueButton = screen.getByRole("button", { name: "Continue" });
+    expect(continueButton).toBeEnabled();
+    expect(continueButton).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "View abilities" }));
+    expect(screen.getByRole("heading", { name: "Pitching" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Result ready" });
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(dialog).toBeInTheDocument();
+    continueButton.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(screen.getByRole("button", { name: "Hide abilities" })).toHaveFocus();
+  });
+  it("contains modal focus, pins actions, closes with Escape, and restores trigger focus", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const saved = { ...emptySnapshot(), revision: 1, game: { pet: created.value, activeActivity: null, completionReceipts: [] } };
+    useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "ready", snapshot: saved }) } });
+    render(<App />);
+    const train = await screen.findByRole("button", { name: "Train" });
+    train.focus();
+    fireEvent.click(train);
+    const dialog = screen.getByRole("dialog", { name: "Training" });
+    const close = screen.getByRole("button", { name: "Close Training" });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(close).toHaveFocus();
+    expect(screen.getByTestId("room-surface")).toHaveAttribute("inert");
+    const modalActions = screen.getByTestId("modal-actions");
+    expect(dialog.querySelector(".modal-content")?.contains(modalActions)).toBe(false);
+    expect(modalActions).toContainElement(cancel);
+    expect(screen.getByTestId("room-footer")).toHaveClass("room-footer");
+    cancel.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(cancel).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Training" })).not.toBeInTheDocument();
+    expect(train).toHaveFocus();
   });
   it("only exposes destructive reset for an explicitly corrupt save", async () => {
     useAppStore.setState({ adapter: { ...adapter, load: async () => ({ tag: "incompatibleNewer", messageId: "save.newer" }) } });
