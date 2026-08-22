@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "owner": "UX & Pixel Designer",
-  "status": "stage-2-prototype-assets",
+  "status": "phase-a-refined-v2-source-browser-accepted",
   "logicalCanvas": { "width": 320, "height": 288, "unit": "logical-px" },
   "roomStage": { "x": 4, "y": 36, "width": 312, "height": 158, "unit": "logical-px" },
   "sourceRoot": "src/assets/pixel",
@@ -11,22 +11,77 @@
     "sampling": "nearest-neighbor",
     "integerPlacement": true,
     "allDeclaredAssetsArePlaceholders": false,
-    "missingAssetBehavior": "render fallbackAssetId at declared bounds and expose a privacy-safe missing asset ID"
+    "missingAssetBehavior": "render fallbackAssetId at declared bounds and expose a privacy-safe missing asset ID",
+    "characterProportionPolicy": "Every accepted character sprite uses the compact human chibi silhouette; elongated or tall body proportions are rejected.",
+    "appearanceStyleVersion": "refined-character-v2"
+  },
+  "paletteVocabulary": {
+    "uiAndEnvironment": {
+      "id": "clubhouse-v1",
+      "colors": ["#20233B", "#4A526D", "#FFF6D5", "#F4DFB3", "#2F4C8A", "#6EB6E9", "#42A99C", "#70B45A", "#FFC95A", "#F28B4B", "#E96168", "#8D6AAE", "#B96E46", "#754534", "#18243D"]
+    },
+    "characterAppearance": {
+      "id": "pet-refined-v2",
+      "extends": "clubhouse-v1",
+      "additionalShades": {
+        "skin-light": "#FFDDA6",
+        "skin-mid": "#F5B068",
+        "skin-shadow": "#D87945",
+        "navy-light": "#4C72B1",
+        "navy-shadow": "#25396A",
+        "cream-shadow": "#D8C08B",
+        "wood-light": "#D07B39",
+        "eye-highlight": "#FFFFFF"
+      },
+      "scope": "Character appearance layers, derived bodies, and character review composites only; these shades are not frontend semantic UI tokens."
+    }
   },
   "deliverySummary": {
     "delivered": [
       "whole-character prototype silhouettes, poses, expressions, costume variants, and action poses",
       "transparent 16px runtime action, condition, ability, and state icons derived from accepted 32px sources",
       "transparent 32px clubhouse-decor icons",
-      "opaque repeatable clubhouse material tiles"
+      "opaque repeatable clubhouse material tiles",
+      "20 file-backed composable Phase A appearance assets plus six deterministic body-color derivatives",
+      "refined-character-v2 ImageGen repaint with deterministic extraction and visual-verdict PASS 92",
+      "manifest-backed modular idle renderer in Setup, review, Room, and Costume",
+      "source/browser-verified 320x288 appearance scrolling, pinned actions, and Room baseline",
+      "Phase A static asset QA: 1,728 exhaustive composites, 216/216 pairwise values, 28 visual review rows, and zero indistinguishable option pairs"
     ],
     "notDelivered": [
-      "separately composable body, body-type, color-remap, face, eyes, lips, hair, jersey, cap, and handheld layers",
       "multi-frame idle, activity, and completion animation cycles",
       "separated room background, decor, furniture, and foreground plates",
       "dedicated drill catalog icons"
     ],
-    "wholeCharacterFallback": "src/assets/pixel/character/poses/idle-front.png"
+    "modularFallback": "src/assets/pixel/character/silhouettes/front-idle.png",
+    "wholeCharacterStatePresentationRoot": "src/assets/pixel/character/actions"
+  },
+  "refinedStyleSources": {
+    "styleVersion": "refined-character-v2",
+    "generationMode": "built-in-imagegen",
+    "promptRecord": "docs/design/asset-prompts/appearance-refined-style-v2.md",
+    "extractor": "src/assets/pixel/pet/source/refined/extract-refined-layers.swift",
+    "families": {
+      "body": {
+        "chroma": "src/assets/pixel/pet/source/refined/body-atlas-chroma-v2.png",
+        "transparent": "src/assets/pixel/pet/source/refined/body-atlas-transparent-v2.png"
+      },
+      "features": {
+        "chroma": "src/assets/pixel/pet/source/refined/features-atlas-chroma-v2.png",
+        "transparent": "src/assets/pixel/pet/source/refined/features-atlas-transparent-v2.png"
+      },
+      "hair": {
+        "chroma": "src/assets/pixel/pet/source/refined/hair-atlas-chroma-v3.png",
+        "transparent": "src/assets/pixel/pet/source/refined/hair-atlas-transparent-v3.png"
+      },
+      "costume": {
+        "chroma": "src/assets/pixel/pet/source/refined/costume-atlas-chroma-v2.png",
+        "transparent": "src/assets/pixel/pet/source/refined/costume-atlas-transparent-v2.png"
+      }
+    },
+    "contactSheet": "src/assets/pixel/pet/previews/refined-all-layers-contact-sheet.png",
+    "compositeSheet": "src/assets/pixel/pet/previews/refined-style-composites-4x.png",
+    "visualVerdict": { "verdict": "PASS", "score": 92 }
   },
   "prototypeCollections": [
     {
@@ -140,9 +195,63 @@
       "state-effect"
     ]
   },
+  "bodyColorDerivativeLookup": {
+    "status": "delivered-runtime-derivative",
+    "contractVersion": 1,
+    "sourcePaletteContract": "src/assets/pixel/pet/source/base/palette-contract.json",
+    "sourceStyleExtractor": "src/assets/pixel/pet/source/refined/extract-refined-layers.swift",
+    "styleVersion": "refined-character-v2",
+    "palette": "pet-refined-v2",
+    "nativeSize": { "width": 64, "height": 64 },
+    "format": "png",
+    "lookupPolicy": "Resolve by exact bodyPresetId and colorId keys. Runtime must not concatenate, transform, or infer filenames.",
+    "byBodyPresetId": {
+      "body.preset-rookie": {
+        "color.sunset": "src/assets/pixel/pet/body/derived/rookie-sunset.png",
+        "color.sky": "src/assets/pixel/pet/body/derived/rookie-sky.png",
+        "color.field": "src/assets/pixel/pet/body/derived/rookie-field.png"
+      },
+      "body.preset-veteran": {
+        "color.sunset": "src/assets/pixel/pet/body/derived/veteran-sunset.png",
+        "color.sky": "src/assets/pixel/pet/body/derived/veteran-sky.png",
+        "color.field": "src/assets/pixel/pet/body/derived/veteran-field.png"
+      }
+    }
+  },
+  "phaseAAcceptance": {
+    "assetQaStatus": "pass",
+    "styleVersion": "refined-character-v2",
+    "runtimeIntegrationStatus": "accepted-source-browser-verified",
+    "evidenceCommits": ["a49566dfd0454ef239edb47631fe38efb0702b10", "f2b4a5db1f4a961f9a05b5d3129449da91cc9f08"],
+    "refinedStyleCommit": "33b14ae07f3a52d628ccdafe442e8cfff5acc35b",
+    "runtimeIntegrationCommit": "aecbc0b1d18d19bbd691da381ffddd229c988b77",
+    "scrollingFixCommit": "b26bf0c586244800c4593a657af409b124510f4e",
+    "evidenceDocument": "docs/design/asset-prompts/appearance-phase-a-qa.md",
+    "styleEvidenceDocument": "docs/design/asset-prompts/appearance-refined-style-v2.md",
+    "machineSummary": "src/assets/pixel/pet/previews/phase-a/phase-a-exhaustive-summary.json",
+    "validatedCombinations": 1728,
+    "requiredPairwiseValues": 216,
+    "coveredPairwiseValues": 216,
+    "visualReviewRows": 28,
+    "aggregateCompositeSha256": "030447162d8df36b9c7fc7b4e4f5a7f8384b3a6fe3f8f7b41a6f8ab21c9328f7",
+    "optionDistinction": { "familiesChecked": 9, "zeroDifferencePairs": 0 },
+    "visualVerdict": { "verdict": "PASS", "score": 92 },
+    "sourceBrowserAcceptance": {
+      "status": "accepted-source-browser-verified",
+      "evidence": "docs/testing/appearance-ui-source-browser-verification.md",
+      "logicalCanvas": { "width": 320, "height": 288 },
+      "endScrollTop": 87,
+      "costumeControlY": { "min": 182, "max": 248 },
+      "pinnedActionTop": 260,
+      "roomBaseline": { "x": 160, "y": 152 },
+      "automatedTests": { "passed": 31, "total": 31 }
+    },
+    "fallbackPolicy": "Modular idle appearance is active and the old coverage note is removed. Keep 96px whole-character activity/result sprites and the atomic silhouette error/loading fallback.",
+    "unverified": ["packaged-windows", "packaged-macos", "screen-reader-workflow", "real-image-decode-failures"]
+  },
   "appearanceSlots": {
     "bodyPresetId": ["body.preset-rookie", "body.preset-veteran"],
-    "bodyTypeId": ["body.type-compact", "body.type-tall"],
+    "bodyTypeId": ["body.type-compact"],
     "colorId": ["color.sunset", "color.sky", "color.field"],
     "hairId": ["hair.short-side-part", "hair.curly-crop", "hair.ponytail"],
     "faceId": ["face.cheerful", "face.calm"],
@@ -153,6 +262,19 @@
       "cap": ["costume.cap-navy", "costume.cap-none"],
       "handheld": ["costume.handheld-glove", "costume.handheld-ball", "costume.handheld-none"]
     }
+  },
+  "legacyAppearanceIds": {
+    "bodyTypeId": [
+      {
+        "id": "body.type-tall",
+        "lifecycle": "deprecated-legacy",
+        "selectable": false,
+        "releaseGating": false,
+        "normalizeTo": "body.type-compact",
+        "runtimePolicy": "Normalize this saved ID to body.type-compact before asset lookup and use compact for all preview, Room, and Costume rendering. Persist the normalized ID on the next safe save.",
+        "visualPromise": "none"
+      }
+    ]
   },
   "assets": [
     {
@@ -217,8 +339,8 @@
       "palette": "clubhouse-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-and-extracted"
     },
     {
       "id": "pet.fallback-silhouette",
@@ -241,11 +363,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 56, "name": "baseline" },
       "zIndex": 40,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "body.preset-veteran",
@@ -254,24 +376,27 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 56, "name": "baseline" },
       "zIndex": 40,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "body.type-compact",
-      "path": "src/assets/pixel/pet/body/type-compact.png",
-      "kind": "body-type-overlay",
+      "path": null,
+      "kind": "body-type-default",
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 56, "name": "baseline" },
       "zIndex": 41,
-      "palette": "pet-indexed-v1",
-      "frames": 1,
-      "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "palette": "none",
+      "frames": 0,
+      "format": "none",
+      "status": "accepted-intentional-no-render",
+      "source": "intentional-no-render-default",
+      "selectable": true,
+      "releaseGating": false,
+      "limitation": "Compact geometry is baked into every supported body preset. This persisted schema ID resolves without an overlay or asset lookup."
     },
     {
       "id": "body.type-tall",
@@ -283,8 +408,13 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "rejected-deprecated-legacy",
+      "source": "historical-committed-draft",
+      "lifecycle": "deprecated-legacy",
+      "selectable": false,
+      "releaseGating": false,
+      "normalizeTo": "body.type-compact",
+      "limitation": "Historical bytes are retained only for repository and save compatibility. This file has no accepted visual promise and must not be generated, imported, previewed, reviewed as a selectable option, or rendered at runtime."
     },
     {
       "id": "color.sunset",
@@ -296,8 +426,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "color.sky",
@@ -309,8 +439,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "color.field",
@@ -322,8 +452,8 @@
       "palette": "pet-indexed-v1",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "deterministic-palette-contract-v1"
     },
     {
       "id": "hair.short-side-part",
@@ -332,12 +462,12 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 12, "name": "hairTop" },
       "zIndex": 53,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "hair.curly-crop",
@@ -346,12 +476,12 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 12, "name": "hairTop" },
       "zIndex": 53,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "hair.ponytail",
@@ -360,12 +490,12 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 12, "name": "hairTop" },
       "zIndex": 53,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
       "capCompatible": true,
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "face.cheerful",
@@ -374,11 +504,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 24, "name": "faceCenter" },
       "zIndex": 50,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "face.calm",
@@ -387,11 +517,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 24, "name": "faceCenter" },
       "zIndex": 50,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "eyes.round",
@@ -400,11 +530,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 22, "name": "eyeLine" },
       "zIndex": 51,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "eyes.keen",
@@ -413,11 +543,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 22, "name": "eyeLine" },
       "zIndex": 51,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "lips.smile",
@@ -426,11 +556,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 30, "name": "mouthLine" },
       "zIndex": 52,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "lips.neutral",
@@ -439,11 +569,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 30, "name": "mouthLine" },
       "zIndex": 52,
-      "palette": "pet-indexed-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.jersey-home",
@@ -452,11 +582,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 38, "name": "jerseyCollar" },
       "zIndex": 60,
-      "palette": "clubhouse-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.jersey-away",
@@ -465,11 +595,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 38, "name": "jerseyCollar" },
       "zIndex": 60,
-      "palette": "clubhouse-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.cap-navy",
@@ -478,11 +608,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 32, "y": 10, "name": "capCrown" },
       "zIndex": 61,
-      "palette": "clubhouse-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.cap-none",
@@ -494,7 +624,7 @@
       "palette": "none",
       "frames": 0,
       "format": "none",
-      "status": "placeholder",
+      "status": "accepted-intentional-no-render",
       "source": "intentional-no-render"
     },
     {
@@ -504,11 +634,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 45, "y": 43, "name": "rightHand" },
       "zIndex": 62,
-      "palette": "clubhouse-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.handheld-ball",
@@ -517,11 +647,11 @@
       "nativeSize": { "width": 64, "height": 64 },
       "anchor": { "x": 45, "y": 43, "name": "rightHand" },
       "zIndex": 62,
-      "palette": "clubhouse-v1",
+      "palette": "pet-refined-v2",
       "frames": 1,
       "format": "png",
-      "status": "placeholder",
-      "source": "not-yet-produced"
+      "status": "delivered-prototype",
+      "source": "generated-refined-v2-and-deterministically-extracted"
     },
     {
       "id": "costume.handheld-none",
@@ -533,7 +663,7 @@
       "palette": "none",
       "frames": 0,
       "format": "none",
-      "status": "placeholder",
+      "status": "accepted-intentional-no-render",
       "source": "intentional-no-render"
     },
     {

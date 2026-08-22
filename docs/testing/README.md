@@ -8,6 +8,13 @@ The current Stage 1 artifact is [`acceptance-matrix.md`](acceptance-matrix.md). 
 
 The checked-in asset inventory can support source-level verification of paths, PNG dimensions, transparency/opacity, palette constraints, and material edge-repeat properties. See `../design/asset-manifest.json` and `../design/asset-integration.md`.
 
+The modular appearance flow has an independent
+[accepted source/browser verification](appearance-ui-source-browser-verification.md)
+covering the exact 320×288 scroller, pinned actions, 31 automated tests,
+manifest-backed idle composition, and `(160,152)` player baseline. That report
+explicitly excludes packaged Windows/macOS, screen-reader sessions, and real
+image-decoder failures.
+
 Those checks do not prove that a specific app build imports every intended asset, renders at integer positions, preserves accessible labels, or looks correct at OS display scales. Record those claims as `A-UI`/`M-DEV` for the exact build, and as `P-WIN`/`P-MAC` only after testing the packaged artifact on the named platform. Source sheets, concept art, and contact sheets are design references—not runtime or packaged-app screenshots.
 
 ## Evidence rules

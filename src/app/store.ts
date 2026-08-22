@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { acknowledgeReceipt, applyEat, initialPet, resolveActivity, startActivity } from "../domain/game";
 import type { ActivityDefinition, Appearance, DomainError, GameState, SaveSnapshot, TransitionKind } from "../domain/types";
 import { createAdapter, type CommitResult, type NativeAdapter, type StructuralPrecondition } from "../platform/adapter";
+import { normalizeLegacyAppearance } from "./assets";
 
 type View = "booting" | "setup" | "room" | "recovery";
 export type RecoveryState =
@@ -69,9 +70,19 @@ function failure(result: CommitResult): DomainError {
 }
 
 export const useAppStore = create<AppStore>((set, get) => {
-  const makeIntent = (kind: TransitionKind, base: SaveSnapshot, proposedGame: GameState, action: IntentAction): PendingTransition => ({
-    transitionId: id(), baseRevision: base.revision, kind, precondition: precondition(kind, base, proposedGame), proposedGame, postcondition: postcondition(kind, proposedGame, action), action
-  });
+  const makeIntent = (kind: TransitionKind, base: SaveSnapshot, proposedGame: GameState, action: IntentAction): PendingTransition => {
+    let normalizedGame: GameState = proposedGame;
+    if (proposedGame.pet) {
+      const normalizedAppearance = normalizeLegacyAppearance(proposedGame.pet.appearance);
+      if (normalizedAppearance !== proposedGame.pet.appearance) normalizedGame = { ...proposedGame, pet: { ...proposedGame.pet, appearance: normalizedAppearance } };
+    }
+    const normalizedAction = action.tag === "appearance"
+      ? { ...action, appearance: normalizeLegacyAppearance(action.appearance) }
+      : action;
+    return {
+      transitionId: id(), baseRevision: base.revision, kind, precondition: precondition(kind, base, normalizedGame), proposedGame: normalizedGame, postcondition: postcondition(kind, normalizedGame, normalizedAction), action: normalizedAction
+    };
+  };
   const reEvaluate = (intent: PendingTransition, snapshot: SaveSnapshot): DomainError | GameState => {
     switch (intent.action.tag) {
       case "createPet": return snapshot.game.pet ? "pet-missing" : { ...snapshot.game, pet: intent.proposedGame.pet };

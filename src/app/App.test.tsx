@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { App } from "./App";
+import { App, PetPreview } from "./App";
+import { resetAppearanceAssetCacheForTests, updateCompositionLoadState } from "./composition-load";
 import { useAppStore } from "./store";
 import type { NativeAdapter } from "../platform/adapter";
 import { DRILLS } from "../domain/catalog";
@@ -12,9 +13,15 @@ const adapter: NativeAdapter = {
   reset: async () => ({ tag: "reset" })
 };
 
+async function loadPreview(preview: HTMLElement) {
+  for (const layer of preview.querySelectorAll<HTMLImageElement>("[data-layer-id]")) fireEvent.load(layer);
+  await waitFor(() => expect(preview).toHaveAttribute("data-render-state", "ready"));
+}
+
 describe("first-session UI", () => {
   beforeEach(() => {
     localStorage.clear();
+    resetAppearanceAssetCacheForTests();
     useAppStore.setState({ adapter, view: "booting", snapshot: null, error: null, readOnly: false, busy: false, recovery: null, recoveredNotice: null, pendingTransition: null });
   });
   it("keeps creation disabled until a valid name and then reaches the room", async () => {
@@ -23,12 +30,32 @@ describe("first-session UI", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     fireEvent.change(name, { target: { value: "Kim" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText(/Uniform shown in sprite/)).toBeInTheDocument();
+    const appearanceScroll = screen.getByRole("region", { name: "Appearance options" });
+    const customizePanel = appearanceScroll.parentElement;
+    const customizeActions = screen.getByRole("button", { name: "Review" }).parentElement;
+    expect(appearanceScroll).toHaveClass("customize-scroll");
+    expect(appearanceScroll).toHaveAttribute("tabindex", "0");
+    expect(customizePanel).toHaveClass("customize-panel");
+    expect(customizeActions).toHaveClass("actions");
+    expect(appearanceScroll.contains(customizeActions)).toBe(false);
+    Object.defineProperty(appearanceScroll, "scrollHeight", { configurable: true, value: 307 });
+    Object.defineProperty(appearanceScroll, "clientHeight", { configurable: true, value: 220 });
+    fireEvent.keyDown(appearanceScroll, { key: "End" });
+    expect(appearanceScroll.scrollTop).toBe(307);
+    fireEvent.keyDown(appearanceScroll, { key: "Home" });
+    expect(appearanceScroll.scrollTop).toBe(0);
+    expect(screen.queryByText(/Uniform shown in sprite/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Type Tall" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Body type" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Field" }));
     fireEvent.click(screen.getByRole("button", { name: "Ponytail" }));
     fireEvent.click(screen.getByRole("button", { name: "Jersey Away" }));
     fireEvent.click(screen.getByRole("button", { name: "Handheld None" }));
+    const setupPreview = screen.getByRole("figure", { name: /Preset Rookie.*Type Compact.*Field.*Ponytail.*Cheerful.*Round.*Smile.*Jersey Away.*Cap Navy.*Handheld None; idle/ });
+    const compositionKey = setupPreview.getAttribute("data-composition-key");
+    await loadPreview(setupPreview);
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.getByRole("figure", { name: /Player preview/ })).toHaveAttribute("data-composition-key", compositionKey);
     fireEvent.click(screen.getByRole("button", { name: "Create pet" }));
     await waitFor(() => expect(screen.getByTestId("action-train")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Eat" })).toBeEnabled();
@@ -39,27 +66,95 @@ describe("first-session UI", () => {
     });
     expect(screen.getByTestId("room-surface")).toHaveAttribute("data-material", "cream-paper");
     expect(screen.getByTestId("action-train").querySelector("img")).toHaveAttribute("src", expect.stringContaining("train"));
+    const roomPreview = screen.getByRole("figure", { name: /Player preview/ });
+    expect(roomPreview).toHaveAttribute("data-composition-key", compositionKey);
+    expect(roomPreview).toHaveClass("pet-preview--modular", "pet-preview--room");
+    expect(roomPreview).toHaveAttribute("data-figure-origin", "128,88");
+    expect(roomPreview).toHaveAttribute("data-frame-offset", "0,8");
+    expect(roomPreview).toHaveAttribute("data-baseline", "160,152");
+    const roomFrame = roomPreview.querySelector(".pet-layer-frame");
+    expect(roomFrame).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Costume" }));
+    const costumePreview = screen.getByRole("dialog", { name: "Costume" }).querySelector("figure");
+    expect(costumePreview).toHaveAttribute("data-composition-key", compositionKey);
   });
   it("uses the privacy-safe silhouette after a sprite load failure and resets for a new requested sprite", async () => {
     render(<App />);
     const preview = await screen.findByLabelText(/^Player preview:/);
-    const requestedImage = preview.querySelector("img");
-    expect(requestedImage).not.toBeNull();
-    fireEvent.error(requestedImage!);
-    expect(preview).toHaveAttribute("data-sprite", "pet.fallback-silhouette");
-    expect(preview).toHaveAttribute("data-asset-diagnostic", "pet.fallback-silhouette");
-    expect(requestedImage).toHaveAttribute("src", expect.stringContaining("silhouettes/front-idle.png"));
-    expect(requestedImage).toHaveAttribute("width", "64");
-    expect(requestedImage).toHaveAttribute("height", "64");
-    const diagnostic = screen.getByRole("status", { name: "Player art fallback: pet.fallback-silhouette" });
-    expect(diagnostic).toHaveTextContent("pet.fallback-silhouette");
+    expect(preview).toHaveAttribute("aria-busy", "true");
+    const failedLayer = preview.querySelector<HTMLImageElement>('[data-layer-id="hair.short-side-part"]');
+    expect(failedLayer).not.toBeNull();
+    fireEvent.error(failedLayer!);
+    expect(preview).toHaveAttribute("data-render-state", "fallback");
+    expect(preview).toHaveAttribute("data-asset-diagnostic", "hair.short-side-part");
+    const fallbackImage = preview.querySelector<HTMLImageElement>(".pet-sprite--fallback");
+    expect(fallbackImage).toHaveAttribute("src", expect.stringContaining("silhouettes/front-idle.png"));
+    expect(fallbackImage).toHaveAttribute("width", "64");
+    expect(fallbackImage).toHaveAttribute("height", "64");
+    const diagnostic = screen.getByRole("status", { name: "Player art fallback: hair.short-side-part" });
+    expect(diagnostic).toHaveTextContent("hair.short-side-part");
     expect(diagnostic).not.toHaveTextContent("/");
 
     fireEvent.change(screen.getByLabelText("What is your player's name?"), { target: { value: "Kim" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "Jersey Away" }));
-    await waitFor(() => expect(preview).toHaveAttribute("data-sprite", "variant-away"));
-    expect(preview).not.toHaveAttribute("data-asset-diagnostic");
+    const nextPreview = screen.getByRole("figure", { name: /Jersey Away/ });
+    expect(nextPreview).not.toHaveAttribute("data-asset-diagnostic");
+    await loadPreview(nextPreview);
+  });
+  it("keeps a new composition atomic through preload and ignores stale generation events", async () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    render(<PetPreview appearance={created.value.appearance} />);
+    const preview = screen.getByRole("figure", { name: /Player preview/ });
+    const layers = [...preview.querySelectorAll<HTMLImageElement>("[data-layer-id]")];
+    expect(layers).toHaveLength(9);
+    expect(preview).toHaveAttribute("aria-busy", "true");
+    expect(preview.querySelector(".pet-layer-stack")).toHaveAttribute("aria-hidden", "true");
+    for (const layer of layers.slice(0, -1)) fireEvent.load(layer);
+    expect(preview).toHaveAttribute("data-render-state", "loading");
+    fireEvent.load(layers.at(-1)!);
+    await waitFor(() => expect(preview).toHaveAttribute("data-render-state", "ready"));
+    expect(preview.querySelector(".pet-layer-stack")).toHaveAttribute("aria-hidden", "false");
+    expect(preview.querySelector(".pet-sprite--fallback")).not.toBeInTheDocument();
+
+    const original = { key: "current", loadedAssetIds: new Set<string>(), failedAssetId: null };
+    expect(updateCompositionLoadState(original, { type: "loaded", key: "stale", assetId: "hair.ponytail" })).toBe(original);
+    const failed = updateCompositionLoadState(original, { type: "failed", key: "current", assetId: "eyes.round" });
+    expect(updateCompositionLoadState(failed, { type: "loaded", key: "current", assetId: "hair.ponytail" })).toBe(failed);
+  });
+  it("updates composition identity and complete semantics for every selectable setup value", async () => {
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText("What is your player's name?"), { target: { value: "Kim" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.queryByRole("group", { name: "Body type" })).not.toBeInTheDocument();
+    const sequence = [
+      ["Preset Veteran", "Preset Veteran"], ["Preset Rookie", "Preset Rookie"],
+      ["Sky", "Sky"], ["Field", "Field"], ["Sunset", "Sunset"],
+      ["Curly Crop", "Curly Crop"], ["Ponytail", "Ponytail"], ["Short Side Part", "Short Side Part"],
+      ["Calm", "Calm"], ["Cheerful", "Cheerful"], ["Keen", "Keen"], ["Round", "Round"],
+      ["Neutral", "Neutral"], ["Smile", "Smile"], ["Jersey Away", "Jersey Away"], ["Jersey Home", "Jersey Home"],
+      ["Cap None", "Cap None"], ["Cap Navy", "Cap Navy"],
+      ["Handheld Ball", "Handheld Ball"], ["Handheld None", "Handheld None"], ["Handheld Glove", "Handheld Glove"],
+    ] as const;
+    let previousKey = screen.getByRole("figure", { name: /Player preview/ }).getAttribute("data-composition-key");
+    for (const [buttonName, semantic] of sequence) {
+      fireEvent.click(screen.getByRole("button", { name: buttonName }));
+      const preview = screen.getByRole("figure", { name: /Player preview/ });
+      expect(preview.getAttribute("data-composition-key")).not.toBe(previousKey);
+      expect(preview).toHaveAccessibleName(expect.stringContaining(semantic));
+      expect(preview).toHaveAccessibleName(expect.stringContaining("Type Compact"));
+      previousKey = preview.getAttribute("data-composition-key");
+    }
+  });
+  it("fails unknown required appearance IDs closed without exposing their values", () => {
+    const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
+    const unknown = { ...created.value.appearance, hairId: "hair.private-unknown-value" };
+    render(<PetPreview appearance={unknown} />);
+    const preview = screen.getByRole("figure", { name: /appearance unavailable; idle; art fallback pet\.fallback-silhouette/ });
+    expect(preview).toHaveAttribute("data-render-state", "fallback");
+    expect(preview).toHaveAttribute("data-asset-diagnostic", "pet.fallback-silhouette");
+    expect(preview).not.toHaveAccessibleName(expect.stringContaining("private-unknown-value"));
+    expect(preview.querySelector("[data-layer-id]")).not.toBeInTheDocument();
   });
   it("keeps Costume and both ability tracks available while an activity is active", async () => {
     const created = initialPet("Kim"); if (!created.ok) throw new Error("fixture");
